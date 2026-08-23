@@ -1,0 +1,1127 @@
+{
+    "signatures":  [
+                       {
+                           "id":  "sig_bug_reporter",
+                           "name":  "Баг-репортер",
+                           "type":  "role",
+                           "sticky":  true,
+                           "text":  "Ты всегда был тестовым NPC. Можно оформить любой хаос как тикет.",
+                           "resolve":  "Ты достаёшь невидимую форму баг-репорта. Мир слегка стыдится.",
+                           "hook":  "Рассказчик добавляет тебя в CC письма продюсеру.",
+                           "effects":  [
+                                           {
+                                               "op":  "role",
+                                               "id":  "bug_hunter"
+                                           },
+                                           {
+                                               "op":  "tag",
+                                               "tag":  "bug",
+                                               "n":  2
+                                           },
+                                           {
+                                               "op":  "tag",
+                                               "tag":  "meta",
+                                               "n":  1
+                                           },
+                                           {
+                                               "op":  "meta_flag",
+                                               "id":  "used_bug_reporter"
+                                           }
+                                       ]
+                       }
+                   ],
+    "cards":  [
+                  {
+                      "id":  "act_talk",
+                      "name":  "Уговорить стражника",
+                      "type":  "action",
+                      "text":  "Диалог с тремя одинаковыми вариантами «Да».",
+                      "resolve":  "Стражник соглашается… дважды. Третий экземпляр молчит.",
+                      "hook":  "В логе: duplicate dialogue node.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "charm",
+                                          "n":  1
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_hitbox",
+                      "name":  "Проверить хитбокс",
+                      "type":  "action",
+                      "text":  "Пнуть невидимую стену ради науки.",
+                      "resolve":  "Стены нет. Ты падаешь в void на 0.3 секунды.",
+                      "hook":  "KNOWN ISSUE #114.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "fell_through_floor"
+                                      }
+                                  ],
+                      "stability":  -1,
+                      "damage":  2
+                  },
+                  {
+                      "id":  "act_sword",
+                      "name":  "Достать меч",
+                      "type":  "action",
+                      "text":  "Классический путь героя. Меч иногда прозрачный.",
+                      "resolve":  "Меч звенит. Полигоны тоже.",
+                      "hook":  "Дракон потом спросит про лицензию на оружие.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "violence",
+                                          "n":  2
+                                      }
+                                  ],
+                      "damage":  3
+                  },
+                  {
+                      "id":  "act_lawsuit",
+                      "name":  "Подать иск",
+                      "type":  "action",
+                      "text":  "Моральный ущерб от квеста «принеси 10 крыс».",
+                      "resolve":  "Судебный клерк появляется из-за тумана войны.",
+                      "hook":  "На суде это аукнется.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "law",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "filed_lawsuit"
+                                      }
+                                  ],
+                      "damage":  1
+                  },
+                  {
+                      "id":  "act_song",
+                      "name":  "Спеть балладу",
+                      "type":  "action",
+                      "text":  "Куплет про дракона, припев про FPS.",
+                      "resolve":  "NPC плачут. Один плачет дважды — дубль.",
+                      "hook":  "Дракон любит живой звук.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "charm",
+                                          "n":  2
+                                      }
+                                  ],
+                      "damage":  2
+                  },
+                  {
+                      "id":  "act_skip",
+                      "name":  "Пропустить катсцену",
+                      "type":  "action",
+                      "text":  "Space Space Space.",
+                      "resolve":  "Ты пропускаешь сюжет, который ещё не написали.",
+                      "hook":  "Спидран-маршрут теплеет.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "skipped_cutscene"
+                                      }
+                                  ],
+                      "damage":  1
+                  },
+                  {
+                      "id":  "act_pray",
+                      "name":  "Помолиться лору",
+                      "type":  "action",
+                      "text":  "В кодере лора до сих пор TODO.",
+                      "resolve":  "Свет. Потом warning о missing string.",
+                      "hook":  "Вера +1, контент 0.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "faith",
+                                          "n":  2
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_bugreport",
+                      "name":  "Оформить тикет",
+                      "type":  "action",
+                      "text":  "Шаги воспроизведения: существовать.",
+                      "resolve":  "Тикет #0.9-∞ принят. Приоритет: Low.",
+                      "hook":  "Продюсер где-то вздыхает.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "currency",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "gold",
+                                          "n":  1
+                                      }
+                                  ],
+                      "focus":  1,
+                      "damage":  2
+                  },
+                  {
+                      "id":  "act_tea",
+                      "name":  "Предложить чай",
+                      "type":  "action",
+                      "text":  "Дипломатия через инвентарь еды.",
+                      "resolve":  "Дракон… нет, пока просто стражник. Чай принят.",
+                      "hook":  "Дружба как патч.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "charm",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "offered_tea"
+                                      }
+                                  ],
+                      "stability":  1,
+                      "focus":  1
+                  },
+                  {
+                      "id":  "act_bribe",
+                      "name":  "Дать взятку квестом",
+                      "type":  "action",
+                      "text":  "«Я принесу 10 крыс, только пропусти».",
+                      "resolve":  "Квестер выдаёт квест на взятку. Рекурсия.",
+                      "hook":  "Город квестов это любит.",
+                      "damage":  1,
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "chaos",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "law",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "gold",
+                                          "n":  2
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_map",
+                      "name":  "Открыть карту",
+                      "type":  "action",
+                      "text":  "Мини-карта показывает соседний билд.",
+                      "resolve":  "Ты видишь дорогу, которой нет в навмеше.",
+                      "hook":  "Скоростной маршрут?",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  1
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_shout",
+                      "name":  "Крикнуть на рассказчика",
+                      "type":  "action",
+                      "text":  "Четвёртая стена — тоже коллизия.",
+                      "resolve":  "Рассказчик кашляет: «Это не по лору».",
+                      "hook":  "Он запомнит тон.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "yelled_at_narrator"
+                                      }
+                                  ],
+                      "stability":  -1,
+                      "damage":  1
+                  },
+                  {
+                      "id":  "act_heal",
+                      "name":  "Использовать зелье",
+                      "type":  "action",
+                      "text":  "Иконка зелья — куб. Эффект — надежда.",
+                      "resolve":  "HP +0. Визуально ты краснеешь.",
+                      "hook":  "Баланс 0.9.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "faith",
+                                          "n":  1
+                                      }
+                                  ],
+                      "stability":  1
+                  },
+                  {
+                      "id":  "act_steal",
+                      "name":  "Украсть квестовый предмет",
+                      "type":  "action",
+                      "text":  "Он всё равно не привязан к инвентарю.",
+                      "resolve":  "Предмет у тебя. И у квестера. И в сундуке.",
+                      "hook":  "Дубликаты любят хаос.",
+                      "damage":  1,
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "chaos",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "stole_quest_item"
+                                      },
+                                      {
+                                          "op":  "gold",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "gold",
+                                          "n":  3
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_court",
+                      "name":  "Коллективный иск",
+                      "type":  "action",
+                      "text":  "Все NPC деревни против дракона.",
+                      "resolve":  "Канцелярия растёт быстрее дракона.",
+                      "hook":  "Суд вместо боя становится вероятнее.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "law",
+                                          "n":  3
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "class_action"
+                                      }
+                                  ],
+                      "damage":  2
+                  },
+                  {
+                      "id":  "role_lawyer",
+                      "name":  "Юрист",
+                      "type":  "role",
+                      "text":  "Ты больше не герой. Ты представитель истца.",
+                      "resolve":  "Мантия надета криво, но убедительно.",
+                      "hook":  "Бой может стать слушанием.",
+                      "effects":  [
+                                      {
+                                          "op":  "role",
+                                          "id":  "lawyer"
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "law",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "was_lawyer"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "role_bard",
+                      "name":  "Бард",
+                      "type":  "role",
+                      "text":  "Твоё оружие — куплет и неловкая пауза.",
+                      "resolve":  "Лютня загружается дольше боя.",
+                      "hook":  "Дракон может попросить на бис.",
+                      "effects":  [
+                                      {
+                                          "op":  "role",
+                                          "id":  "bard"
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "charm",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "was_bard"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "role_speedrunner",
+                      "name":  "Скоростник",
+                      "type":  "role",
+                      "text":  "Any% без сюжета, с совестью по желанию.",
+                      "resolve":  "Ты уже у следующего триггера.",
+                      "hook":  "Акты начинают исчезать.",
+                      "effects":  [
+                                      {
+                                          "op":  "role",
+                                          "id":  "speedrunner"
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "was_speedrunner"
+                                      }
+                                  ],
+                      "damage":  1
+                  },
+                  {
+                      "id":  "role_heretic",
+                      "name":  "Еретик",
+                      "type":  "role",
+                      "text":  "Ты веришь не в лор, а в патч-ноуты.",
+                      "resolve":  "Храм помечает тебя как deprecated.",
+                      "hook":  "Вера и мета сцепляются.",
+                      "effects":  [
+                                      {
+                                          "op":  "role",
+                                          "id":  "heretic"
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "faith",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "was_heretic"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "role_knight",
+                      "name":  "Рыцарь билда",
+                      "type":  "role",
+                      "text":  "Официальный класс. Почти сбалансирован.",
+                      "resolve":  "Щит отражает 12% lore damage.",
+                      "hook":  "Классическая концовка ближе.",
+                      "effects":  [
+                                      {
+                                          "op":  "role",
+                                          "id":  "knight"
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "violence",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "faith",
+                                          "n":  1
+                                      }
+                                  ],
+                      "damage":  2
+                  },
+                  {
+                      "id":  "role_archer",
+                      "name":  "Лучник",
+                      "type":  "role",
+                      "text":  "Класс из чужого коммита. Лука в билде нет.",
+                      "resolve":  "Слот профессии перезаписан. Compile error уже в логе.",
+                      "hook":  "Рассказчик матерится на merge.",
+                      "effects":  [
+                                      {
+                                          "op":  "role",
+                                          "id":  "archer"
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  1
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_guard",
+                      "name":  "Закрыться",
+                      "type":  "patch",
+                      "cost":  1,
+                      "block":  4,
+                      "text":  "Поднять то, что осталось от защиты. Не меч.",
+                      "resolve":  "Ты ставишь блок. Оружия в руках нет.",
+                      "hook":  "Initiative всё ещё чужая."
+                  },
+                  {
+                      "id":  "act_throw_sword",
+                      "name":  "Бросить меч",
+                      "type":  "glitch",
+                      "cost":  0,
+                      "strip_weapon":  true,
+                      "exhaust_run":  true,
+                      "text":  "TEMP. Не использовать. Серьёзно.",
+                      "resolve":  "Меч улетает в void. Ссылка null.",
+                      "hook":  "DiscardWeapon() на подтверждении. Рассказчик уже орёт."
+                  },
+                  {
+                      "id":  "con_trial",
+                      "name":  "На суде +2",
+                      "type":  "consequence",
+                      "text":  "Отложенный эффект: юриспруденция копится.",
+                      "resolve":  "Ты записываешь прецедент в рукав.",
+                      "hook":  "На финале суд будет громче.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "law",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "trial_boost"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "con_insult",
+                      "name":  "Оскорбление дракона",
+                      "type":  "consequence",
+                      "text":  "Он услышит. Когда-нибудь. В 0.9 — сразу.",
+                      "resolve":  "Ты называешь дракона «летающим техдолгом».",
+                      "hook":  "Дракон помнит.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "violence",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "insulted_dragon"
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "insulted_dragon"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "con_friend",
+                      "name":  "Визитка для босса",
+                      "type":  "consequence",
+                      "text":  "Не бой, а networking.",
+                      "resolve":  "Ты оставляешь контакт «QA / open to work».",
+                      "hook":  "Дружба как ветка.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "charm",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "dragon_networking"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "con_timer",
+                      "name":  "Таймер any%",
+                      "type":  "consequence",
+                      "text":  "Часы в углу. Они врут, но мотивируют.",
+                      "resolve":  "Таймер стартует с 0:00 и сразу прыгает.",
+                      "hook":  "Спидран-концовка дышит в затылок.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "timer_on"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "con_witness",
+                      "name":  "Свидетель бага",
+                      "type":  "consequence",
+                      "text":  "NPC готов дать показания о кривой коллизии.",
+                      "resolve":  "Он кивает обоими мешами.",
+                      "hook":  "Пригодится на суде или в тикете.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "law",
+                                          "n":  1
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "patch_crits",
+                      "name":  "Криты работают",
+                      "type":  "patch",
+                      "text":  "Локальный хотфикс удачи.",
+                      "resolve":  "Временно. До следующего лоадинга.",
+                      "hook":  "Насилие становится «официальнее».",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "violence",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "crits_enabled"
+                                      }
+                                  ],
+                      "stability":  1,
+                      "damage":  2
+                  },
+                  {
+                      "id":  "patch_skip",
+                      "name":  "Диалоги можно скипать",
+                      "type":  "patch",
+                      "text":  "Настройка, которую забыли выключить.",
+                      "resolve":  "Hold to skip появляется в воздухе.",
+                      "hook":  "Скорость++.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "patch_skip_unlocked"
+                                      }
+                                  ],
+                      "stability":  1
+                  },
+                  {
+                      "id":  "patch_save",
+                      "name":  "Автосейв каждые 3 шага",
+                      "type":  "patch",
+                      "text":  "Стабильность как иллюзия контроля.",
+                      "resolve":  "Игра сохраняется. В никуда.",
+                      "hook":  "Мета успокаивается на минуту.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "autosave_lie"
+                                      }
+                                  ],
+                      "stability":  1,
+                      "focus":  1
+                  },
+                  {
+                      "id":  "patch_balance",
+                      "name":  "Нерф крыс",
+                      "type":  "patch",
+                      "text":  "Крысы больше не танчкуют героя 1 уровня.",
+                      "resolve":  "Баланс-команда аплодирует в Slack.",
+                      "hook":  "Классический путь чуть честнее.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "faith",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "rats_nerfed"
+                                      }
+                                  ],
+                      "stability":  1
+                  },
+                  {
+                      "id":  "patch_ui",
+                      "name":  "Показать теги игроку",
+                      "type":  "patch",
+                      "text":  "Debug overlay становится фичей.",
+                      "resolve":  "Над головой всплывают law/chaos/bug.",
+                      "hook":  "Мета++: мир признаёт систему.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "tags_visible"
+                                      }
+                                  ],
+                      "stability":  1
+                  },
+                  {
+                      "id":  "glitch_dupe",
+                      "name":  "Дублировать NPC",
+                      "type":  "glitch",
+                      "text":  "Ctrl+D по квестеру.",
+                      "resolve":  "Теперь их двое. Оба дают один квест.",
+                      "hook":  "Хаос растёт. Свидетелей тоже.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "chaos",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "duped_npc"
+                                      }
+                                  ],
+                      "stability":  -2,
+                      "damage":  2
+                  },
+                  {
+                      "id":  "glitch_clip",
+                      "name":  "Пропасть сквозь пол",
+                      "type":  "glitch",
+                      "text":  "Out of bounds как геймдизайн.",
+                      "resolve":  "Ты под уровнем. Там лежит stub дракона.",
+                      "hook":  "Баг-концовка реальнее.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  3
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "oob"
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "went_oob"
+                                      }
+                                  ],
+                      "stability":  -3,
+                      "damage":  3
+                  },
+                  {
+                      "id":  "glitch_lang",
+                      "name":  "Сломать локализацию",
+                      "type":  "glitch",
+                      "text":  "Все реплики становятся KEY_NAME.",
+                      "resolve":  "Рассказчик орёт плейсхолдерами.",
+                      "hook":  "Он зол. Мета растёт.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "chaos",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "broke_locale"
+                                      }
+                                  ],
+                      "stability":  -2
+                  },
+                  {
+                      "id":  "glitch_time",
+                      "name":  "Перемотать акт",
+                      "type":  "glitch",
+                      "text":  "Нелегальный skip chapter.",
+                      "resolve":  "Деревья города мерджатся с туториалом.",
+                      "hook":  "Спидран или хаос — жребий.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "chaos",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "skipped_act"
+                                      }
+                                  ],
+                      "stability":  -2
+                  },
+                  {
+                      "id":  "glitch_mirror",
+                      "name":  "Отразить баг в рассказчика",
+                      "type":  "glitch",
+                      "text":  "Каска отражения, но для тикетов.",
+                      "resolve":  "У рассказчика появляется красный outline.",
+                      "hook":  "Четвёртая стена трещит.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "bugged_narrator"
+                                      }
+                                  ],
+                      "stability":  -2,
+                      "damage":  2
+                  },
+                  {
+                      "id":  "act_quest_log",
+                      "name":  "Открыть журнал квестов",
+                      "type":  "action",
+                      "text":  "37 активных. 36 — копии.",
+                      "resolve":  "Ты отмечаешь один. Отмечаются все.",
+                      "hook":  "Город квестов ликует багом.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "chaos",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  1
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_smith",
+                      "name":  "Поговорить с кузнецом",
+                      "type":  "action",
+                      "text":  "Он точит воздух. Меч ещё не завезли.",
+                      "resolve":  "Кузнец даёт тебе «+1 narrative».",
+                      "hook":  "Классика укрепляется.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "violence",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "met_smith"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_church",
+                      "name":  "Зайти в храм",
+                      "type":  "action",
+                      "text":  "Свечи мигают с частотой 12 fps.",
+                      "resolve":  "Ты получаешь благословение missing texture.",
+                      "hook":  "Вера странная, но вера.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "faith",
+                                          "n":  2
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_tavern",
+                      "name":  "Слух в таверне",
+                      "type":  "action",
+                      "text":  "Дракон «почти готов». Как и билд.",
+                      "resolve":  "Пьяный NPC спойлерит не ту концовку.",
+                      "hook":  "Информация как хаос.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "charm",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "chaos",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "gold",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "gold",
+                                          "n":  2
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_trap",
+                      "name":  "Обезвредить ловушку",
+                      "type":  "action",
+                      "text":  "Нажимная плита срабатывает от взгляда.",
+                      "resolve":  "Ловушка чинится. И сразу ломается иначе.",
+                      "hook":  "Подземелье уважает баг-хантеров.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  1
+                                      }
+                                  ],
+                      "damage":  2
+                  },
+                  {
+                      "id":  "act_riddle",
+                      "name":  "Отгадать загадку мага",
+                      "type":  "action",
+                      "text":  "Ответ: null.",
+                      "resolve":  "Маг кивает. В консоли: expected string.",
+                      "hook":  "Лор и баги обнимаются.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "faith",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  1
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_duel",
+                      "name":  "Вызвать на дуэль",
+                      "type":  "action",
+                      "text":  "Честный бой. Честность 0.9.",
+                      "resolve":  "Ты побеждаешь по таймауту ИИ.",
+                      "hook":  "Насилие без злости.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "violence",
+                                          "n":  2
+                                      }
+                                  ],
+                      "damage":  3
+                  },
+                  {
+                      "id":  "act_petition",
+                      "name":  "Собрать подписи",
+                      "type":  "action",
+                      "text":  "Против квадратного хвоста дракона.",
+                      "resolve":  "42 подписи. 17 — от одного дубля.",
+                      "hook":  "Закон набирает вес.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "law",
+                                          "n":  2
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "act_debug",
+                      "name":  "Включить debug camera",
+                      "type":  "action",
+                      "text":  "Ты видишь trigger volumes.",
+                      "resolve":  "Мир — это коробки с подписями.",
+                      "hook":  "Мета-путь открыт.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  2
+                                      },
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "bug",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "used_debug_cam"
+                                      }
+                                  ],
+                      "stability":  -1,
+                      "damage":  2
+                  },
+                  {
+                      "id":  "con_memory",
+                      "name":  "Заметка для следующей сборки",
+                      "type":  "consequence",
+                      "text":  "Ты пишешь в хабе то, чего ещё нет.",
+                      "resolve":  "Метапрогресс улыбается заранее.",
+                      "hook":  "Рассказчик хмурится: спойлеры.",
+                      "focus":  1,
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "meta",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "currency",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "left_note"
+                                      },
+                                      {
+                                          "op":  "gold",
+                                          "n":  2
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "patch_collision",
+                      "name":  "Починить коллизию двери",
+                      "type":  "patch",
+                      "text":  "Локальный фикс. Остальные двери завидуют.",
+                      "resolve":  "Дверь открывается. Сюжет тоже, чуть-чуть.",
+                      "hook":  "Классический маршрут стабильнее.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "faith",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "flag",
+                                          "id":  "door_fixed"
+                                      }
+                                  ],
+                      "stability":  2
+                  },
+                  {
+                      "id":  "glitch_inventory",
+                      "name":  "Инвентарь из воздуха",
+                      "type":  "glitch",
+                      "text":  "Слот появляется. Предмета нет.",
+                      "resolve":  "Ты нести можешь. Нести нечего.",
+                      "hook":  "Хаос без лута — фирменный стиль.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "chaos",
+                                          "n":  2
+                                      }
+                                  ],
+                      "stability":  -1
+                  },
+                  {
+                      "id":  "act_compliment",
+                      "name":  "Похвалить дизайн уровня",
+                      "type":  "action",
+                      "text":  "Даже если уровень — плейсхолдер.",
+                      "resolve":  "Где-то дизайнер получает +1 к морали.",
+                      "hook":  "Рассказчик мягче.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "charm",
+                                          "n":  1
+                                      },
+                                      {
+                                          "op":  "meta_flag",
+                                          "id":  "praised_level"
+                                      }
+                                  ],
+                      "stability":  1
+                  },
+                  {
+                      "id":  "act_threat",
+                      "name":  "Угрожать судом",
+                      "type":  "action",
+                      "text":  "Досудебная претензия к скелету.",
+                      "resolve":  "Скелет нанимает адвоката-скелета.",
+                      "hook":  "Юридический маршрут разогрет.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "law",
+                                          "n":  2
+                                      }
+                                  ],
+                      "damage":  2
+                  },
+                  {
+                      "id":  "act_run",
+                      "name":  "Пробежать мимо",
+                      "type":  "action",
+                      "text":  "Если не триггернуть — не случилось.",
+                      "resolve":  "Событие остаётся untriggered. Почти.",
+                      "hook":  "Скорость важнее лора.",
+                      "effects":  [
+                                      {
+                                          "op":  "tag",
+                                          "tag":  "speed",
+                                          "n":  2
+                                      }
+                                  ],
+                      "damage":  1
+                  }
+              ]
+}

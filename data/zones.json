@@ -1,0 +1,132 @@
+{
+  "zones": [
+    {
+      "id": "village",
+      "name": "Нижние земли · Деревня",
+      "blurb": "Онбординг сломан. Крестьяне выдают квесты на троллей, которых ещё не завезли.",
+      "rooms_to_clear": 4,
+      "pressure": 1,
+      "path_pool": ["combat", "event", "shop", "quest"],
+      "first_room": "event",
+      "events": ["v_gate", "v_elder", "v_quest", "v_road"],
+      "enemies": ["rat_swarm", "tutorial_troll", "glitch_wolf"],
+      "elites": ["elite_duplicate"],
+      "combat_rewards": ["act_shout", "act_heal", "act_tea", "patch_collision", "act_compliment", "glitch_dupe"]
+    },
+    {
+      "id": "city",
+      "name": "Средний слой · Город квестов",
+      "blurb": "Дубли NPC. Магазины уже почти настоящие.",
+      "rooms_to_clear": 4,
+      "pressure": 1,
+      "path_pool": ["combat", "event", "shop", "quest", "elite"],
+      "first_room": "combat",
+      "events": ["c_board", "c_smith", "c_church", "c_tavern"],
+      "enemies": ["quest_guard", "dupe_beggar", "balance_mage_apprentice"],
+      "elites": ["elite_questgiver"],
+      "combat_rewards": ["act_bugreport", "act_threat", "patch_balance", "act_tea", "act_shout", "glitch_dupe"]
+    },
+    {
+      "id": "dungeon",
+      "name": "Верхние баги · Подземелье",
+      "blurb": "Коллизии кусаются. Здесь отсеивают слабые сборки.",
+      "rooms_to_clear": 4,
+      "pressure": 2,
+      "path_pool": ["combat", "event", "shop", "elite"],
+      "first_room": "elite",
+      "events": ["d_trap", "d_mage", "d_camp", "d_gate"],
+      "enemies": ["hitbox_slime", "null_knight", "navmesh_ghost"],
+      "elites": ["elite_compiler"],
+      "combat_rewards": ["act_threat", "patch_balance", "glitch_dupe", "act_bugreport", "patch_collision", "act_heal"]
+    }
+  ],
+  "final_boss": {
+    "id": "dragon",
+    "name": "Дракон билда 0.9",
+    "hp": 18,
+    "damage": 3,
+    "gold": 20,
+    "blurb": "Хвост квадратный. Досюда доходят не все сессии."
+  },
+  "events": {
+    "v_gate": {
+      "title": "Ворота деревни",
+      "setup": "Подсказка: «Стань героем». W открывает инвентарь крыс.",
+      "stake": "Войти в билд, не уронив онбординг.",
+      "pool": ["act_talk", "act_hitbox", "act_skip", "patch_ui", "glitch_clip", "act_shout", "act_map"]
+    },
+    "v_elder": {
+      "title": "Три старейшины",
+      "setup": "Говорят хором. Один застрял в wave.",
+      "stake": "Выжать квест или прецедент.",
+      "pool": ["act_talk", "glitch_dupe", "role_lawyer", "act_lawsuit", "act_pray", "con_witness", "patch_skip"]
+    },
+    "v_quest": {
+      "title": "Крестьянин с квестом",
+      "setup": "«Убей троллей у мельницы». Тролли — placeholder-кубы.",
+      "stake": "Взять квест (бой впереди) или отвертеть тегами.",
+      "pool": ["act_sword", "act_bribe", "act_tea", "act_bugreport", "con_timer", "role_knight", "act_run"]
+    },
+    "v_road": {
+      "title": "Дорога из деревни",
+      "setup": "Указатель крутится. Куда угодно — это feature.",
+      "stake": "Скорость или подготовка.",
+      "pool": ["act_map", "act_run", "role_speedrunner", "con_timer", "glitch_time", "patch_collision", "act_steal"]
+    },
+    "c_board": {
+      "title": "Доска объявлений",
+      "setup": "37 квестов. 36 — копии «10 крыс».",
+      "stake": "Хаос квестов или порядок.",
+      "pool": ["act_quest_log", "act_bribe", "role_bard", "act_song", "glitch_dupe", "act_petition", "con_trial"]
+    },
+    "c_smith": {
+      "title": "Кузница",
+      "setup": "Кузнец точит сюжет. Мечей нет.",
+      "stake": "Сила или патч.",
+      "pool": ["act_smith", "act_sword", "patch_crits", "role_knight", "act_threat", "con_insult", "patch_balance"]
+    },
+    "c_church": {
+      "title": "Храм missing texture",
+      "setup": "Витраж — checkerboard.",
+      "stake": "Вера чинит, ересь ломает.",
+      "pool": ["act_church", "act_pray", "role_heretic", "act_heal", "glitch_lang", "con_friend", "patch_save"]
+    },
+    "c_tavern": {
+      "title": "Таверна",
+      "setup": "Слухи про дракона и про FPS.",
+      "stake": "Обаяние и золото слухов.",
+      "pool": ["act_tavern", "act_song", "act_tea", "act_compliment", "glitch_inventory", "con_memory", "act_debug"]
+    },
+    "d_trap": {
+      "title": "Коридор ловушек",
+      "setup": "Плита кликает от взгляда.",
+      "stake": "Баг-путь или аккуратность.",
+      "pool": ["act_trap", "act_hitbox", "glitch_clip", "role_speedrunner", "act_debug", "patch_collision", "act_run"]
+    },
+    "d_mage": {
+      "title": "Двор мага",
+      "setup": "Ползунок баланса уезжает в NaN.",
+      "stake": "Последний шанс набрать теги.",
+      "pool": ["act_riddle", "act_duel", "role_lawyer", "act_court", "glitch_mirror", "patch_ui", "con_memory"]
+    },
+    "d_camp": {
+      "title": "Костёр QA",
+      "setup": "Можно перевести дух. Почти.",
+      "stake": "Отдых ценой темпа.",
+      "pool": ["act_heal", "act_tea", "patch_save", "act_compliment", "con_friend", "act_bugreport", "role_bard"]
+    },
+    "d_gate": {
+      "title": "Врата логова",
+      "setup": "Known Issues прибиты гвоздём-плейсхолдером.",
+      "stake": "Подготовка к дракону.",
+      "pool": ["act_sword", "act_lawsuit", "act_tea", "act_song", "con_friend", "con_insult", "act_bugreport", "glitch_clip"]
+    }
+  },
+  "path_labels": {
+    "combat": {"icon": "⚔", "name": "Бой", "hint": "Враг. Нужен урон с руки/оффера."},
+    "event": {"icon": "📜", "name": "Событие", "hint": "Выбор из 3 карт. Теги и история."},
+    "shop": {"icon": "🪙", "name": "Магазин", "hint": "Тратишь золото забега."},
+    "quest": {"icon": "❗", "name": "Квест", "hint": "NPC с заданием. Часто ведёт к бою."},
+    "elite": {"icon": "💀", "name": "Элита", "hint": "Жёстче бой, больше золота."}
+  }
+}

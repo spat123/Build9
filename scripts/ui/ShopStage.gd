@@ -1,0 +1,132 @@
+class_name ShopStage
+extends Control
+
+var session: GameSession
+
+
+func configure(p_session: GameSession) -> void:
+	session = p_session
+	set_anchors_preset(PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	if is_inside_tree():
+		_build()
+
+
+func _ready() -> void:
+	if session != null:
+		_build()
+
+
+func _build() -> void:
+	for child in get_children():
+		child.queue_free()
+
+	var built := RunStageScaffold.build(
+		self,
+		session,
+		"Ларек хотфиксов",
+		session.stake_line,
+		"",
+		"",
+		{
+			"show_actor": false
+		}
+	)
+	var stage: Control = built["stage"]
+
+	var status := RunStageScaffold.add_status_strip(stage, "HOTFIX MARKET  |  торговля стала overlay-панелью поверх мира")
+	RunStageScaffold.animate_node_in(status, Vector2(0, 10), 0.04, 0.22)
+
+	var overlay := RunStageScaffold.add_dialog_overlay(
+		stage,
+		"Ларек хотфиксов",
+		session.narrator_line,
+		{
+			"position": Vector2(282, 214),
+			"size": Vector2(940, 404),
+			"portrait_path": ContentDB.narrator_portrait_path(),
+			"portrait_caption": "торговец",
+			"border": UiKit.C_GOLD
+		}
+	)
+	var panel: Control = overlay["panel"]
+	var content: VBoxContainer = overlay["content"]
+	RunStageScaffold.animate_node_in(panel, Vector2(0, 18), 0.08, 0.24)
+
+	var offer_row := HBoxContainer.new()
+	offer_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	offer_row.add_theme_constant_override("separation", 10)
+	content.add_child(offer_row)
+	for i in range(session.shop_offers.size()):
+		offer_row.add_child(_build_offer_card(i))
+
+	if session.last_resolve_text != "":
+		var note := PanelContainer.new()
+		UiKit.style_panel(note, Color("101521"), UiKit.C_OK)
+		content.add_child(note)
+		note.add_child(UiKit.label(session.last_resolve_text, 12, UiKit.C_TEXT))
+
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	content.add_child(actions)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(spacer)
+	var leave := UiKit.button("Уйти из магазина", false)
+	leave.custom_minimum_size = Vector2(220, 44)
+	leave.pressed.connect(func() -> void:
+		session.leave_shop()
+	)
+	actions.add_child(leave)
+
+
+func _build_offer_card(index: int) -> Control:
+	var item: Dictionary = session.shop_offers[index]
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(222, 214)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiKit.style_panel(panel, Color("151a24"), UiKit.C_GOLD)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	box.add_child(head)
+	var title := UiKit.label(str(item.get("name", "?")), 16, UiKit.C_TEXT, false)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	head.add_child(UiKit.label("%d 🪙" % int(item.get("price", 0)), 15, UiKit.C_GOLD, false))
+
+	box.add_child(UiKit.label(str(item.get("blurb", "")), 12, UiKit.C_MUTED))
+	box.add_child(_kind_badge(str(item.get("kind", "")), item))
+
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(spacer)
+
+	var buy := UiKit.button("Купить", true)
+	buy.disabled = session.state.gold < int(item.get("price", 0))
+	buy.pressed.connect(func() -> void:
+		session.buy_shop_item(index)
+	)
+	box.add_child(buy)
+	return panel
+
+
+func _kind_badge(kind: String, item: Dictionary) -> Control:
+	var panel := PanelContainer.new()
+	UiKit.style_panel(panel, Color("101521"), UiKit.C_LINE)
+	var label_text := "Ассортимент"
+	match kind:
+		"card":
+			label_text = "Карта в колоду забега"
+		"item":
+			label_text = "Расходник в карман"
+		"heal":
+			label_text = "Лечение стабильности +%d" % int(item.get("amount", 0))
+		"upgrade_hero":
+			label_text = "Усиление оружия +1"
+	panel.add_child(UiKit.label(label_text, 12, UiKit.C_INFO))
+	return panel

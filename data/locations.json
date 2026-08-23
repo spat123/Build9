@@ -1,0 +1,183 @@
+{
+    "locations":  [
+                      {
+                          "id":  "village",
+                          "name":  "Туториал-деревня",
+                          "tone":  "Сломанный онбординг. Подсказки указывают не туда.",
+                          "events":  [
+                                         {
+                                             "id":  "v_gate",
+                                             "title":  "Ворота с туториалом",
+                                             "setup":  "Надпись: «Нажмите W, чтобы стать героем». Клавиша W открывает инвентарь крыс.",
+                                             "narrator_key":  "village_gate",
+                                             "pool":  [
+                                                          "act_talk",
+                                                          "act_hitbox",
+                                                          "act_skip",
+                                                          "role_knight",
+                                                          "glitch_clip",
+                                                          "patch_ui",
+                                                          "act_shout",
+                                                          "sig_bug_reporter"
+                                                      ],
+                                             "stake":  "Ставка: войти в мир, не уронив онбординг. Глитчи едят стабильность."
+                                         },
+                                         {
+                                             "id":  "v_elder",
+                                             "title":  "Старейшина с тремя копиями",
+                                             "setup":  "Старейшина говорит хором. Один из трёх застрял в анимации приветствия.",
+                                             "narrator_key":  "village_elder",
+                                             "pool":  [
+                                                          "act_talk",
+                                                          "glitch_dupe",
+                                                          "role_lawyer",
+                                                          "act_lawsuit",
+                                                          "act_pray",
+                                                          "con_witness",
+                                                          "act_compliment",
+                                                          "patch_skip"
+                                                      ],
+                                             "stake":  "Ставка: получить квест или превратить пролог в прецедент."
+                                         },
+                                         {
+                                             "id":  "v_road",
+                                             "title":  "Дорога из деревни",
+                                             "setup":  "Указатель: «Город квестов →». Стрелка крутится.",
+                                             "narrator_key":  "village_road",
+                                             "pool":  [
+                                                          "act_map",
+                                                          "act_run",
+                                                          "role_speedrunner",
+                                                          "con_timer",
+                                                          "glitch_time",
+                                                          "act_bugreport",
+                                                          "patch_collision",
+                                                          "act_steal"
+                                                      ],
+                                             "stake":  "Ставка: уйти из деревни с ролью или со скоростью."
+                                         }
+                                     ],
+                          "pressure":  1
+                      },
+                      {
+                          "id":  "city",
+                          "name":  "Город квестов",
+                          "tone":  "Дубли NPC. Журнал квестов течёт через край.",
+                          "events":  [
+                                         {
+                                             "id":  "c_board",
+                                             "title":  "Доска объявлений",
+                                             "setup":  "Все объявления — «принеси 10 крыс». Одно — «принеси 10 драконов».",
+                                             "narrator_key":  "city_board",
+                                             "pool":  [
+                                                          "act_quest_log",
+                                                          "act_bribe",
+                                                          "role_bard",
+                                                          "act_song",
+                                                          "glitch_dupe",
+                                                          "act_petition",
+                                                          "con_trial",
+                                                          "act_tavern"
+                                                      ],
+                                             "stake":  "Ставка: квесты дают хаос. Юрист/бард здесь собирают маршрут."
+                                         },
+                                         {
+                                             "id":  "c_smith",
+                                             "title":  "Кузница без мечей",
+                                             "setup":  "Кузнец предлагает заточить сюжет.",
+                                             "narrator_key":  "city_smith",
+                                             "pool":  [
+                                                          "act_smith",
+                                                          "act_sword",
+                                                          "patch_crits",
+                                                          "role_knight",
+                                                          "act_threat",
+                                                          "con_insult",
+                                                          "patch_balance",
+                                                          "glitch_inventory"
+                                                      ],
+                                             "stake":  "Ставка: классический меч vs иск vs оскорбление босса заранее."
+                                         },
+                                         {
+                                             "id":  "c_church",
+                                             "title":  "Храм missing texture",
+                                             "setup":  "Витраж — розовый checkerboard. Молитвы всё равно принимаются.",
+                                             "narrator_key":  "city_church",
+                                             "pool":  [
+                                                          "act_church",
+                                                          "act_pray",
+                                                          "role_heretic",
+                                                          "act_heal",
+                                                          "glitch_lang",
+                                                          "con_friend",
+                                                          "act_compliment",
+                                                          "patch_save"
+                                                      ],
+                                             "stake":  "Ставка: вера чинит тон, ересь и глитчи ломают стабильность."
+                                         }
+                                     ],
+                          "pressure":  1
+                      },
+                      {
+                          "id":  "dungeon",
+                          "name":  "Подземелье коллизий",
+                          "tone":  "Кривые стены. Триггеры срабатывают от взгляда.",
+                          "events":  [
+                                         {
+                                             "id":  "d_trap",
+                                             "title":  "Коридор ловушек",
+                                             "setup":  "Плита пишет в лог раньше, чем ты наступаешь.",
+                                             "narrator_key":  "dungeon_trap",
+                                             "pool":  [
+                                                          "act_trap",
+                                                          "act_hitbox",
+                                                          "glitch_clip",
+                                                          "role_speedrunner",
+                                                          "act_debug",
+                                                          "patch_collision",
+                                                          "act_run",
+                                                          "con_timer"
+                                                      ],
+                                             "stake":  "Ставка: подземелье бьёт по стабильности. OOB = сила и риск."
+                                         },
+                                         {
+                                             "id":  "d_mage",
+                                             "title":  "Двор мага (баланс 0.9)",
+                                             "setup":  "Маг балансирует огненный шар ползунком. Ползунок уезжает в NaN.",
+                                             "narrator_key":  "dungeon_mage",
+                                             "pool":  [
+                                                          "act_riddle",
+                                                          "act_duel",
+                                                          "role_lawyer",
+                                                          "act_court",
+                                                          "glitch_mirror",
+                                                          "patch_ui",
+                                                          "con_memory",
+                                                          "act_bugreport"
+                                                      ],
+                                             "stake":  "Ставка: последний шанс набрать Баг / Скорость / Порядок / Мета до дракона."
+                                         },
+                                         {
+                                             "id":  "d_gate",
+                                             "title":  "Врата логова",
+                                             "setup":  "За ними — дракон. И список known issues на двери.",
+                                             "narrator_key":  "dungeon_gate",
+                                             "pool":  [
+                                                          "act_sword",
+                                                          "act_lawsuit",
+                                                          "act_tea",
+                                                          "act_song",
+                                                          "con_friend",
+                                                          "con_insult",
+                                                          "act_skip",
+                                                          "glitch_clip",
+                                                          "act_bugreport",
+                                                          "role_bard"
+                                                      ],
+                                             "stake":  "Ставка: подготовка к финалу. Сохрани стабильность \u003e 0."
+                                         }
+                                     ],
+                          "pressure":  2
+                      }
+                  ]
+}

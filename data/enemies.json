@@ -1,0 +1,62 @@
+{
+  "enemies": [
+    {"id": "rat_swarm", "name": "Рой крыс (10/10)", "hp": 6, "damage": 1, "gold": 4, "blurb": "Квестовые крысы. Баланс ещё не нерфили."},
+    {"id": "tutorial_troll", "name": "Тролль-плейсхолдер", "hp": 8, "damage": 2, "gold": 6, "blurb": "Серый куб с подписью TROLL."},
+    {"id": "glitch_wolf", "name": "Волк с кривой анимацией", "hp": 7, "damage": 1, "gold": 5, "blurb": "Атакует hitstop'ом."},
+    {"id": "quest_guard", "name": "Стражник квеста", "hp": 9, "damage": 2, "gold": 7, "blurb": "Не пускает, пока не принесёшь крыс."},
+    {"id": "dupe_beggar", "name": "Дубль-нищий", "hp": 8, "damage": 1, "gold": 6, "blurb": "Их двое. HP общее… наверное."},
+    {"id": "balance_mage_apprentice", "name": "Ученик баланса", "hp": 10, "damage": 2, "gold": 8, "blurb": "Кидает нечисленный файербол."},
+    {"id": "hitbox_slime", "name": "Хитбокс-слизь", "hp": 11, "damage": 2, "gold": 9, "blurb": "Больше своего спрайта."},
+    {"id": "null_knight", "name": "Null-рыцарь", "hp": 12, "damage": 2, "gold": 10, "blurb": "Имя: null. Урон: не null."},
+    {"id": "navmesh_ghost", "name": "Призрак навмеша", "hp": 10, "damage": 3, "gold": 9, "blurb": "Ходит сквозь стены — ты нет."},
+    {"id": "elite_duplicate", "name": "Элита: Двойной старейшина", "hp": 12, "damage": 2, "gold": 12, "blurb": "Ctrl+D по боссу деревни."},
+    {"id": "elite_questgiver", "name": "Элита: Квестер∞", "hp": 14, "damage": 2, "gold": 14, "blurb": "Выдаёт квест во время боя."},
+    {"id": "elite_compiler", "name": "Элита: Компилятор", "hp": 16, "damage": 3, "gold": 16, "blurb": "Ошибка на каждой второй карте."}
+  ],
+  "starters": [
+    {
+      "id": "hero_blade",
+      "name": "Клинок билда",
+      "type": "hero",
+      "sticky": true,
+      "damage": 3,
+      "text": "Один удар оружием за ход. Прокачка урона — отдельно, в магазине.",
+      "resolve": "Клинок звенит. Полигоны тоже — но урон проходит.",
+      "hook": "Это твоя база на весь забег.",
+      "effects": [{"op": "tag", "tag": "violence", "n": 1}]
+    },
+    {
+      "id": "hero_lute",
+      "name": "Лютня QA",
+      "type": "hero",
+      "sticky": true,
+      "damage": 2,
+      "text": "Один удар оружием за ход. Прокачка урона — отдельно, в магазине.",
+      "resolve": "Аккорд. Враг смущён. Hitstun от аплодисментов.",
+      "hook": "Дипломатия тоже режет HP.",
+      "effects": [{"op": "tag", "tag": "charm", "n": 1}],
+      "focus": 1
+    },
+    {
+      "id": "hero_debugger",
+      "name": "Отладчик",
+      "type": "hero",
+      "sticky": true,
+      "damage": 2,
+      "text": "Один удар оружием за ход. Прокачка урона — отдельно, в магазине.",
+      "resolve": "Ты стакаешь stacktrace прямо в морду врагу.",
+      "hook": "Баг-путь открыт с первой комнаты.",
+      "effects": [{"op": "tag", "tag": "bug", "n": 1}, {"op": "tag", "tag": "meta", "n": 1}]
+    }
+  ],
+  "shop_catalog": [
+    {"id": "buy_patch", "kind": "card", "card_id": "patch_collision", "name": "Патч: коллизия", "price": 6, "blurb": "Карта в руку (если есть место)."},
+    {"id": "buy_sword", "kind": "card", "card_id": "act_sword", "name": "Лишний меч", "price": 5, "blurb": "Разовый урон в оффер-стиль — в руку."},
+    {"id": "buy_heal", "kind": "heal", "amount": 2, "name": "Кофе продюсера", "price": 4, "blurb": "♥ Стабильность +2."},
+    {"id": "buy_focus", "kind": "focus", "amount": 1, "name": "Энергетик", "price": 3, "blurb": "◎ Фокус +1."},
+    {"id": "buy_upgrade", "kind": "upgrade_hero", "name": "Прокачать карту героя", "price": 8, "blurb": "Урон оружия +1. Можно брать несколько раз. Это не новая карта удара."},
+    {"id": "buy_glitch", "kind": "card", "card_id": "glitch_clip", "name": "Контрабандный глитч", "price": 5, "blurb": "Сила и риск. В руку."},
+    {"id": "buy_song", "kind": "card", "card_id": "act_song", "name": "Баллада", "price": 4, "blurb": "В руку. Обаяние + урон в бою."},
+    {"id": "buy_bug", "kind": "card", "card_id": "act_bugreport", "name": "Пачка тикетов", "price": 4, "blurb": "В руку. Баг-маршрут."}
+  ]
+}
