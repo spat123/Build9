@@ -120,8 +120,6 @@ func _render_run() -> void:
 
 	_clear_root()
 	match mode:
-		"pick_hero":
-			_render_stage_pick_hero()
 		"pick_role", "pick_road_role":
 			_render_stage_pick_role()
 		"intro", "choose_one", "boom", "path", "path_transition", "approach", "loot", "explore", "combat", "combat_return_transition":
@@ -163,12 +161,6 @@ func _render_stage_world() -> void:
 		func() -> void:
 			session.commit_post_combat_transition()
 	)
-
-
-func _render_stage_pick_hero() -> void:
-	var stage: HeroPickStage = HeroPickStage.new()
-	root_host.add_child(stage)
-	stage.configure(session)
 
 
 func _render_stage_pick_role() -> void:
@@ -262,7 +254,8 @@ func _close_drawers_and_refresh() -> void:
 
 
 func _add_background_art(path: String, veil: Color) -> void:
-	var bg := UiKit.texture_rect_from_path(path, size.x, size.y, true)
+	# тот же целый множитель, что у сцен (SceneStageBuilder): растягивание на весь экран давало пиксели разного размера
+	var bg := SceneStageBuilder._backdrop_rect(path)
 	if bg != null:
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root_host.add_child(bg)

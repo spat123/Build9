@@ -27,25 +27,20 @@ static func add_backdrop(root_host: Control, backdrop_path: String, veil: Color 
 
 
 ## Фон сцены с явным размером (растягивание по родителю давало 0×0 на экранах лавки и событий):
-## пиксельный фон (≤ 640 px шириной) — целым множителем без сглаживания. Картинки Build9 — как было в Build9
-## (по родителю: в раннере видны, на экранах сцен нет — их старые надписи там не показываем).
+## пиксельный фон — целым множителем без сглаживания. Множитель — по высоте (180 px мира → ×4 = 720): по ширине
+## фон Лунной дороги (323 px) давал int(1280 / 323) = 3 и выходил 969×540; лишние 12 px справа уходят за край.
 static func _backdrop_rect(path: String) -> TextureRect:
 	if path == "":
 		return null
 	var tex: Texture2D = load(path) as Texture2D
 	if tex == null:
 		return null
-	if tex.get_width() > 640:
-		var old := UiKit.texture_rect_from_path(path, 1280, 720, true)
-		if old != null:
-			old.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		return old
 	var bg := TextureRect.new()
 	bg.texture = tex
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.position = Vector2.ZERO
-	var k := maxi(1, int(1280 / tex.get_width()))
+	var k := maxi(1, ceili(720.0 / tex.get_height()))
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	bg.size = Vector2(tex.get_width() * k, tex.get_height() * k)

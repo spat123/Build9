@@ -149,18 +149,6 @@ func get_ending(id: String) -> Dictionary:
 	return {}
 
 
-func starter_ids() -> Array[String]:
-	var out: Array[String] = []
-	for id in starters.keys():
-		out.append(str(id))
-	out.sort()
-	return out
-
-
-func role_choice_ids() -> Array[String]:
-	return ContentRules.role_choice_ids()
-
-
 func role_package_for(role_card_id: String) -> Array[String]:
 	var role_id := role_runtime_id(role_card_id)
 	if role_id == "":
@@ -174,21 +162,6 @@ func role_runtime_id(role_card_id: String) -> String:
 		if typeof(eff) == TYPE_DICTIONARY and str(eff.get("op", "")) == "role":
 			return str(eff.get("id", ""))
 	return ""
-
-
-func hero_package_for(hero_card_id: String) -> Array[String]:
-	return ContentRules.hero_package_for(hero_card_id)
-
-
-func neutral_starter_pack() -> Array[String]:
-	return ContentRules.neutral_starter_pack()
-
-
-func all_card_ids() -> Array[String]:
-	var out: Array[String] = []
-	for id in cards.keys():
-		out.append(str(id))
-	return out
 
 
 func pick_offer(pool: Array, count: int, rng: RandomNumberGenerator, exclude: Array = []) -> Array[String]:
@@ -338,10 +311,6 @@ func zone_layers(zone_id: String) -> Array:
 
 func path_asset_path(kind: String) -> String:
 	return ContentAssets.path_asset_path(assets_manifest, kind)
-
-
-func intent_asset_path(intent_kind: String, revealed: bool) -> String:
-	return ContentAssets.intent_asset_path(assets_manifest, intent_kind, revealed)
 
 
 func card_back_asset_path() -> String:

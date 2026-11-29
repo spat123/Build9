@@ -1,7 +1,6 @@
 class_name ContentRules
 extends RefCounted
 
-const ROLE_CHOICES: Array[String] = ["role_lawyer", "role_bard", "role_speedrunner"]
 
 const ROLE_PACKAGES := {
 	"lawyer": ["act_lawsuit", "act_court", "act_petition"],
@@ -10,18 +9,6 @@ const ROLE_PACKAGES := {
 	"archer": ["act_guard", "patch_collision"],
 }
 
-const HERO_PACKAGES := {
-	"hero_blade": ["act_threat", "patch_collision"],
-	"hero_lute": ["act_song", "act_tea", "act_compliment"],
-	"hero_debugger": ["act_bugreport", "act_debug", "act_hitbox"],
-}
-
-const NEUTRAL_STARTER_PACK: Array[String] = [
-	"act_heal",
-	"act_pray",
-	"patch_collision",
-	"act_shout",
-]
 
 const COMBAT_REWARD_IDS: Array[String] = [
 	"act_shout",
@@ -248,23 +235,9 @@ static func get_consumable(id: String) -> Dictionary:
 	return CONSUMABLES.get(id, {}).duplicate(true)
 
 
-static func role_choice_ids() -> Array[String]:
-	var out: Array[String] = []
-	for id in ROLE_CHOICES:
-		out.append(str(id))
-	return out
-
-
 static func role_package_for(role_id: String) -> Array[String]:
 	var out: Array[String] = []
 	for id in ROLE_PACKAGES.get(role_id, []):
-		out.append(str(id))
-	return out
-
-
-static func hero_package_for(hero_card_id: String) -> Array[String]:
-	var out: Array[String] = []
-	for id in HERO_PACKAGES.get(hero_card_id, []):
 		out.append(str(id))
 	return out
 
@@ -275,9 +248,3 @@ static func combat_reward_ids() -> Array[String]:
 		out.append(str(id))
 	return out
 
-
-static func neutral_starter_pack() -> Array[String]:
-	var out: Array[String] = []
-	for id in NEUTRAL_STARTER_PACK:
-		out.append(str(id))
-	return out

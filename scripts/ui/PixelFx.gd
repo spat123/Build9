@@ -31,7 +31,7 @@ static func play(host: Control, fx_name: String, at: Vector2, z: int = 300) -> P
 	return spr
 
 
-static func burst(host: Control, fx_name: String, at: Vector2, sound: String = "") -> PixelSheetSprite:
-	var spr := play(host, fx_name, at)
+static func burst(host: Control, fx_name: String, at: Vector2, sound: String = "", z: int = 300) -> PixelSheetSprite:
+	var spr := play(host, fx_name, at, z)
 	Sfx.play(sound if sound != "" else fx_name)
 	return spr

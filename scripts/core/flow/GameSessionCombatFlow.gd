@@ -162,7 +162,6 @@ static func play_from_hand(session, card_id: String, target_weak_point: bool = f
 static func resolve_combat_card(state: RunState, combat: CombatState, card: Dictionary,
 		target_weak_point: bool = false, write_meta: bool = true) -> String:
 	var card_id := str(card["id"])
-	state.last_played_id = card_id
 	state.spend_action_points(state.card_cost(card_id))
 	if card_id == state.hero_card_id:
 		state.set_turn_flag("weapon_used", true)

@@ -41,18 +41,6 @@ static func make_card_panel(session: GameSession, card_id: String, mode: String,
 	box.add_child(spacer)
 
 	match mode:
-		"hero":
-			var choose_btn := UiKit.button("Выбрать", true)
-			choose_btn.pressed.connect(func() -> void:
-				session.pick_hero(card_id)
-			)
-			box.add_child(choose_btn)
-		"role_pick":
-			var role_btn := UiKit.button("Взять повадку", true)
-			role_btn.pressed.connect(func() -> void:
-				session.pick_role(card_id)
-			)
-			box.add_child(role_btn)
 		"prologue":
 			var take_btn := UiKit.button("Выбрать", true)
 			take_btn.pressed.connect(func() -> void:

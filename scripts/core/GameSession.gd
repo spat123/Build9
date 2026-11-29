@@ -20,7 +20,7 @@ var shop_offers: Array = []
 var last_resolve_text: String = ""
 var narrator_line: String = ""
 var ending: Dictionary = {}
-var ui_mode: String = "pick_hero"
+var ui_mode: String = ""  # ставит start_new_run (пролог) или загрузка сохранения
 var stake_line: String = ""
 var scene_pressure: int = 0
 var role_choices: Array[String] = []
@@ -61,10 +61,6 @@ func pick_prologue_class(card_id: String) -> void:
 	GameSessionPrologueFlow.pick_glitch_class(self, card_id)
 
 
-func pick_hero(card_id: String) -> void:
-	GameSessionRunFlow.pick_hero(self, card_id)
-
-
 func pick_role(card_id: String) -> void:
 	GameSessionRunFlow.pick_role(self, card_id)
 
@@ -73,24 +69,8 @@ func _enter_zone(from_previous: bool) -> void:
 	GameSessionRunFlow.enter_zone(self, from_previous)
 
 
-func _enter_final_boss() -> void:
-	GameSessionRunFlow.enter_final_boss(self)
-
-
-func _enter_room(kind: String) -> void:
-	GameSessionRunFlow.enter_room(self, kind)
-
-
 func _start_combat(elite: bool) -> void:
 	GameSessionCombatFlow.start_combat(self, elite)
-
-
-func _start_event(is_quest: bool) -> void:
-	GameSessionRunFlow.start_event(self, is_quest)
-
-
-func _start_shop() -> void:
-	GameSessionRunFlow.start_shop(self)
 
 
 func leave_shop() -> void:
@@ -187,14 +167,6 @@ func can_reserve_plan_card(card_id: String, turn: PackedStringArray, other_turn:
 	return turn.count(card_id) + other_turn.count(card_id) < state.hand.count(card_id)
 
 
-func play_battle_plan(first_card: String, second_card: String) -> void:
-	var plan: Array[PackedStringArray] = [
-		PackedStringArray() if first_card.is_empty() else PackedStringArray([first_card]),
-		PackedStringArray() if second_card.is_empty() else PackedStringArray([second_card]),
-	]
-	play_battle_plan_cards(plan)
-
-
 func play_battle_plan_cards(plan: Array[PackedStringArray]) -> bool:
 	if not uses_battle_plan() or battle_plan_in_progress() or plan.size() != 2:
 		return false
@@ -241,20 +213,8 @@ func _resolve_planned_turn(cards: PackedStringArray, held_cards: PackedStringArr
 		GameSessionCombatFlow.end_player_turn(self, held_cards)
 
 
-func _win_combat() -> void:
-	GameSessionCombatFlow._win_combat(self)
-
-
 func continue_after_resolve() -> void:
 	GameSessionRunFlow.continue_after_resolve(self)
-
-
-func _complete_room(_msg: String = "") -> void:
-	GameSessionRunFlow.complete_room(self, _msg)
-
-
-func _show_path_choice(forced_kind: String = "") -> void:
-	GameSessionRunFlow.show_path_choice(self, forced_kind)
 
 
 func choose_path(kind: String) -> void:
@@ -278,18 +238,6 @@ func is_combat_bounty_met(bounty: Dictionary) -> bool:
 	if condition == "bell_rope_cut":
 		return combat != null and combat.bell_rope_cut
 	return state.has_combat_flag(condition)
-
-
-func _finish_crash() -> void:
-	GameSessionRunFlow.finish_crash(self)
-
-
-func _finish_aborted(need: int) -> void:
-	GameSessionRunFlow.finish_aborted(self, need)
-
-
-func _finish_run() -> void:
-	GameSessionRunFlow.finish_run(self)
 
 
 func prepare_path_combat_transition(kind: String) -> void:
@@ -366,16 +314,9 @@ func clear_pending_transition() -> void:
 	GameSessionCombatFlow.clear_pending_transition(self)
 
 
-func _begin_specific_combat(enemy: Dictionary, backdrop_path: String, narrator: String, stake: String) -> void:
-	GameSessionCombatFlow.begin_enemy_combat(self, enemy, backdrop_path, narrator, stake)
-
-
 func _flag_view() -> Dictionary:
 	var merged := MetaSave.narrator_flags.duplicate(true)
 	for k in state.flags.keys():
 		merged[k] = state.flags[k]
 	return merged
 
-
-func distance_to_boss_label() -> String:
-	return GameSessionRunFlow.distance_to_boss_label(self)

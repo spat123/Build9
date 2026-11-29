@@ -136,10 +136,6 @@ func telemetry_line() -> String:
 	return basic_intent_line()
 
 
-func hidden_intent_line() -> String:
-	return telemetry_line()
-
-
 func intent_line() -> String:
 	if current_intent.is_empty():
 		return "Замысел пока не ясен."

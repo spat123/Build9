@@ -30,7 +30,6 @@ var zone_index: int = 0
 var rooms_cleared_in_zone: int = 0
 var phase: String = "pick_hero" # pick_hero | pick_role | path | room | ending | crash
 var room_kind: String = ""
-var last_played_id: String = ""
 var rng_seed: int = 0
 var rng := RandomNumberGenerator.new()
 var currency_earned: int = 0
@@ -160,32 +159,6 @@ func choose_role(role_card: String) -> void:
 	if role_id != "":
 		set_run_flag("role_%s" % role_id, true)
 		set_run_flag("has_role", true)
-
-
-func build_starting_deck() -> void:
-	deck_cards = []
-	persistent_cards = []
-	if hero_card_id != "":
-		persistent_cards.append(hero_card_id)
-	for cid in ContentDB.hero_package_for(hero_card_id):
-		add_card_to_deck(cid)
-	for cid2 in ContentDB.role_package_for(role_card_id):
-		add_card_to_deck(cid2)
-	for neutral in ContentDB.neutral_starter_pack():
-		add_card_to_deck(neutral)
-	match hero_card_id:
-		"hero_blade":
-			add_item("bomb")
-			add_item("heal_potion")
-		"hero_lute":
-			add_item("heal_potion")
-			add_item("scanner")
-		"hero_debugger":
-			add_item("scanner")
-			add_item("bomb")
-		_:
-			add_item("heal_potion")
-			add_item("bomb")
 
 
 func add_card_to_deck(card_id: String) -> void:
@@ -367,10 +340,6 @@ func move_played_card(card_id: String, card: Dictionary) -> void:
 		exhausted_battle.append(card_id)
 		return
 	discard_pile.append(card_id)
-
-
-func end_turn_cleanup() -> void:
-	_discard_non_persistent_hand()
 
 
 func _discard_non_persistent_hand() -> void:

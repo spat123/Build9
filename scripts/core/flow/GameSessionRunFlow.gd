@@ -32,36 +32,16 @@ static func start_new_run(session, p_seed: int = 0) -> void:
 	GameSessionPrologueFlow.begin(session)
 
 
-static func pick_hero(session, card_id: String) -> void:
-	if not ContentDB.starters.has(card_id):
-		return
-	session.state.hero_card_id = card_id
-	session.state.phase = "pick_role"
-	session.ui_mode = "pick_role"
-	session.role_choices = _to_string_array(ContentDB.pick_from_ids(ContentDB.role_choice_ids(), 3, session.state.rng))
-	session.narrator_line = "Выбери повадку на этот поход. Она добавит в колоду свои карты."
-	session.stake_line = "Повадка — на один поход. Кот переменчив."
-	session.emit_state_changed()
-
-
+## Повадка выбирается только в дороге, между зонами (выбор героя и стартовой колоды Build9 убран 2026-11-29).
 static func pick_role(session, card_id: String) -> void:
-	if session.ui_mode == "pick_road_role":
-		if card_id in session.role_choices:
-			session.state.choose_role(card_id)
-		elif card_id.is_empty() or card_id != session.state.role_card_id:
-			return
-		session.role_choices.clear()
-		_advance_zone(session)
+	if session.ui_mode != "pick_road_role":
 		return
-	if session.ui_mode != "pick_role":
+	if card_id in session.role_choices:
+		session.state.choose_role(card_id)
+	elif card_id.is_empty() or card_id != session.state.role_card_id:
 		return
-	if card_id not in session.role_choices:
-		return
-	session.state.choose_role(card_id)
-	session.state.build_starting_deck()
-	session.state.zone_index = 0
-	session.state.rooms_cleared_in_zone = 0
-	enter_zone(session, false)
+	session.role_choices.clear()
+	_advance_zone(session)
 
 
 static func enter_zone(session, from_previous: bool) -> void:
@@ -263,7 +243,6 @@ static func play_offer_now(session, card_id: String) -> void:
 	var card: Dictionary = ContentDB.get_card(card_id)
 	if card.is_empty():
 		return
-	session.state.last_played_id = card_id
 	session.last_resolve_text = EffectResolver.apply(card, session.state, null)
 	session.offer.erase(card_id)
 	if session.scene_pressure > 0:
@@ -412,15 +391,6 @@ static func finish_run(session) -> void:
 	session.narrator_line = str(session.ending.get("narrator", ""))
 	session.last_resolve_text = str(session.ending.get("text", "")) + "\n\nПоход окончен. Королевство спасено — по версии Мави."
 	session.emit_state_changed()
-
-
-static func distance_to_boss_label(session) -> String:
-	if session.state.room_kind == "boss":
-		return "финальный босс"
-	if session.state.phase in ["ending", "crash", "pick_hero", "pick_role"]:
-		return ""
-	var left: int = ContentDB.zones.size() - session.state.zone_index
-	return "зон до Змея: %d" % left
 
 
 static func prepare_road_loot(session) -> void:

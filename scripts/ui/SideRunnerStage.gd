@@ -45,7 +45,6 @@ var _seen_enemy_hp := -1
 var _seen_stability := -1
 var _seen_weak_point_used := false
 const HERO_FEET := Vector2(224, 552)       # низ-центр Мави в бою (эффекты hero_bottom)
-const HERO_BODY := Vector2(224, 500)       # середина Мави
 const ENEMY_BODY := Vector2(846, 446)      # середина чудовища (эффекты target_center)
 const BELL_ROPE_CUT := Vector2(1000, 504)
 const DRAGON_AXIS_JAM := Vector2(840, 484)
@@ -150,9 +149,6 @@ func _build() -> void:
 	world_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(world_layer)
 
-	if parallax == null:  # заглушки Build9 (дымка, полосы дороги) — только если у зоны нет пиксельного фона
-		_build_parallax(world_layer)
-		_build_road(world_layer)
 	_build_runner(stage)
 
 	path_hud_layer = Control.new()
@@ -465,69 +461,14 @@ func _clear_combat_overlay() -> void:
 	combat_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func _build_parallax(host: Control) -> void:
-	var haze_far := ColorRect.new()
-	haze_far.position = Vector2(0, 236)
-	haze_far.size = Vector2(1280, 124)
-	haze_far.color = Color(0.17, 0.16, 0.20, 0.10)
-	haze_far.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.add_child(haze_far)
-
-	var haze_mid := ColorRect.new()
-	haze_mid.position = Vector2(0, 392)
-	haze_mid.size = Vector2(1280, 98)
-	haze_mid.color = Color(0.08, 0.08, 0.10, 0.12)
-	haze_mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.add_child(haze_mid)
-
-	for i in range(4):
-		var streak := ColorRect.new()
-		streak.position = Vector2(80 + i * 290, 320 + i % 2 * 34)
-		streak.size = Vector2(170, 4)
-		streak.color = Color(1, 1, 1, 0.035)
-		streak.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		streak.name = "streak_%d" % i
-		host.add_child(streak)
-
-
-func _build_road(host: Control) -> void:
-	var road := ColorRect.new()
-	road.position = Vector2(0, 560)
-	road.size = Vector2(1280, 110)
-	road.color = Color(0.15, 0.10, 0.07, 0.34)
-	road.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.add_child(road)
-
-	var road_line_a := ColorRect.new()
-	road_line_a.position = Vector2(0, 612)
-	road_line_a.size = Vector2(220, 6)
-	road_line_a.color = Color(0.86, 0.72, 0.42, 0.30)
-	road_line_a.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.add_child(road_line_a)
-
-	var road_line_b := ColorRect.new()
-	road_line_b.position = Vector2(420, 612)
-	road_line_b.size = Vector2(220, 6)
-	road_line_b.color = Color(0.86, 0.72, 0.42, 0.24)
-	road_line_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.add_child(road_line_b)
-
-	var dust_layer := Control.new()
-	dust_layer.set_anchors_preset(PRESET_FULL_RECT)
-	dust_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.add_child(dust_layer)
-	for i in range(6):
-		var puff := ColorRect.new()
-		puff.position = Vector2(150 + i * 56, 604 + (i % 2) * 8)
-		puff.size = Vector2(28 + i * 3, 8)
-		puff.color = Color(0.92, 0.82, 0.60, 0.08)
-		puff.name = "dust_%d" % i
-		dust_layer.add_child(puff)
-
-
 func _build_runner(host: Control) -> void:
 	hero = SceneStageBuilder.add_hero_foreground(host, HERO_IDLE_POS, 1.08)
 	hero_shadow = hero.get_child(0) as ColorRect
+
+
+## Эффекты боя — над врагом (80) и его намерением (180), но под панелями развилки и наград (270) и рукой (280):
+## раньше они шли слоем 300, и когти добивающего удара висели поверх окна наград.
+const FX_Z := 200
 
 
 func _react_to_changes() -> void:
@@ -548,12 +489,12 @@ func _react_to_changes() -> void:
 		if animated_enemy != null:
 			animated_enemy.play_once("hurt")
 		if ehp > 0:
-			PixelFx.burst(stage, "claw", ENEMY_BODY)
+			PixelFx.burst(stage, "claw", ENEMY_BODY, "", FX_Z)
 		else:
 			Sfx.play("claw")
 	elif weak_point_used and not _seen_weak_point_used and eid == _seen_enemy_id:
 		_hero_play_once("attack")
-		PixelFx.burst(stage, "claw", DRAGON_AXIS_JAM if eid == "dragon" else BELL_ROPE_CUT)
+		PixelFx.burst(stage, "claw", DRAGON_AXIS_JAM if eid == "dragon" else BELL_ROPE_CUT, "", FX_Z)
 	elif _seen_enemy_id != "" and eid == "":
 		Sfx.play("claw")  # добивающий удар: бой уже закрыт, сверху «взгляд хозяина»
 	if echo and session.combat != null and ehp > 0:
@@ -562,7 +503,7 @@ func _react_to_changes() -> void:
 		followup.tween_interval(0.16)
 		followup.tween_callback(func() -> void:
 			if session.combat == battle:
-				PixelFx.burst(stage, "claw", ENEMY_BODY + Vector2(20, -12))
+				PixelFx.burst(stage, "claw", ENEMY_BODY + Vector2(20, -12), "", FX_Z)
 		)
 	if animated_enemy != null and action != "":
 		animated_enemy.play_once("guard" if action in ["prepare", "defend"] else "attack")
@@ -570,12 +511,12 @@ func _react_to_changes() -> void:
 		_hero_play_once("hurt")
 		var hit: Array = HIT_FX.get(eid, [])
 		if not hit.is_empty():
-			PixelFx.burst(stage, str(hit[0]), hit[1])
-		PixelFx.burst(stage, "hurt", HERO_FEET)
+			PixelFx.burst(stage, str(hit[0]), hit[1], "", FX_Z)
+		PixelFx.burst(stage, "hurt", HERO_FEET, "", FX_Z)
 	elif eid != "" and action == "attack":
 		_hero_play_once("guard")
 	elif _seen_stability >= 0 and st > _seen_stability:
-		PixelFx.burst(stage, "purr", HERO_FEET)
+		PixelFx.burst(stage, "purr", HERO_FEET, "", FX_Z)
 	_seen_enemy_id = eid
 	_seen_enemy_hp = ehp
 	_seen_stability = st

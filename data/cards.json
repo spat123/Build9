@@ -105,10 +105,6 @@
                                           "op":  "tag",
                                           "tag":  "law",
                                           "n":  2
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "filed_lawsuit"
                                       }
                                   ],
                       "damage":  1
@@ -141,10 +137,6 @@
                                           "op":  "tag",
                                           "tag":  "speed",
                                           "n":  2
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "skipped_cutscene"
                                       }
                                   ],
                       "damage":  1
@@ -307,10 +299,6 @@
                                           "n":  2
                                       },
                                       {
-                                          "op":  "flag",
-                                          "id":  "stole_quest_item"
-                                      },
-                                      {
                                           "op":  "gold",
                                           "n":  2
                                       },
@@ -332,10 +320,6 @@
                                           "op":  "tag",
                                           "tag":  "law",
                                           "n":  3
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "class_action"
                                       }
                                   ],
                       "damage":  2
@@ -515,10 +499,6 @@
                                           "op":  "tag",
                                           "tag":  "law",
                                           "n":  2
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "trial_boost"
                                       }
                                   ]
                   },
@@ -562,10 +542,6 @@
                                           "op":  "tag",
                                           "tag":  "charm",
                                           "n":  2
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "dragon_networking"
                                       }
                                   ]
                   },
@@ -581,10 +557,6 @@
                                           "op":  "tag",
                                           "tag":  "speed",
                                           "n":  2
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "timer_on"
                                       }
                                   ]
                   },
@@ -620,10 +592,6 @@
                                           "op":  "tag",
                                           "tag":  "violence",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "crits_enabled"
                                       }
                                   ],
                       "stability":  1,
@@ -641,10 +609,6 @@
                                           "op":  "tag",
                                           "tag":  "speed",
                                           "n":  2
-                                      },
-                                      {
-                                          "op":  "meta_flag",
-                                          "id":  "patch_skip_unlocked"
                                       }
                                   ],
                       "stability":  1
@@ -661,10 +625,6 @@
                                           "op":  "tag",
                                           "tag":  "meta",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "autosave_lie"
                                       }
                                   ],
                       "stability":  1,
@@ -682,10 +642,6 @@
                                           "op":  "tag",
                                           "tag":  "faith",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "rats_nerfed"
                                       }
                                   ],
                       "stability":  1
@@ -702,10 +658,6 @@
                                           "op":  "tag",
                                           "tag":  "meta",
                                           "n":  2
-                                      },
-                                      {
-                                          "op":  "meta_flag",
-                                          "id":  "tags_visible"
                                       }
                                   ],
                       "stability":  1
@@ -750,10 +702,6 @@
                                           "n":  3
                                       },
                                       {
-                                          "op":  "flag",
-                                          "id":  "oob"
-                                      },
-                                      {
                                           "op":  "meta_flag",
                                           "id":  "went_oob"
                                       }
@@ -778,10 +726,6 @@
                                           "op":  "tag",
                                           "tag":  "chaos",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "meta_flag",
-                                          "id":  "broke_locale"
                                       }
                                   ],
                       "stability":  -2
@@ -803,10 +747,6 @@
                                           "op":  "tag",
                                           "tag":  "chaos",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "skipped_act"
                                       }
                                   ],
                       "stability":  -2
@@ -828,10 +768,6 @@
                                           "op":  "tag",
                                           "tag":  "bug",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "meta_flag",
-                                          "id":  "bugged_narrator"
                                       }
                                   ],
                       "stability":  -2,
@@ -1008,10 +944,6 @@
                                           "op":  "tag",
                                           "tag":  "bug",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "meta_flag",
-                                          "id":  "used_debug_cam"
                                       }
                                   ],
                       "stability":  -1,
@@ -1036,10 +968,6 @@
                                           "n":  1
                                       },
                                       {
-                                          "op":  "meta_flag",
-                                          "id":  "left_note"
-                                      },
-                                      {
                                           "op":  "gold",
                                           "n":  2
                                       }
@@ -1057,10 +985,6 @@
                                           "op":  "tag",
                                           "tag":  "faith",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "flag",
-                                          "id":  "door_fixed"
                                       }
                                   ],
                       "stability":  2
@@ -1093,10 +1017,6 @@
                                           "op":  "tag",
                                           "tag":  "charm",
                                           "n":  1
-                                      },
-                                      {
-                                          "op":  "meta_flag",
-                                          "id":  "praised_level"
                                       }
                                   ],
                       "stability":  1

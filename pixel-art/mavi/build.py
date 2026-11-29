@@ -293,7 +293,6 @@ s.stats()
 s.save_png("mavi_1x.png", frame=1)
 s.save_png("mavi_8x.png", frame=1, scale=8)
 s.save_spritesheet("mavi_sheet.png", layout="horizontal")
-GAME = Path(__file__).resolve().parents[2] / "assets/heroes"                     # готовый лист — в игру
-s.save_spritesheet(str(GAME / "mavi_sheet.png"), layout="horizontal")
+# прежний четвероногий Мави в игру больше не идёт: игра берёт рыцаря (assets/heroes/mavi_knight, pixel-art/mavi-knight)
 for name in tags:
     s.save_gif(f"mavi_{name}.gif", scale=6, tag=name, bg="#2b2f3a")

@@ -101,33 +101,6 @@ static func button(text: String, primary: bool = false) -> Button:
 	return b
 
 
-static func meter_row(title: String, value: int, max_v: int, fill: Color) -> Control:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
-	var top := HBoxContainer.new()
-	box.add_child(top)
-	var t := label(title, 13, C_MUTED, false)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	top.add_child(label("%d/%d" % [value, max_v], 13, C_TEXT, false))
-	var bar := ProgressBar.new()
-	bar.min_value = 0
-	bar.max_value = maxi(max_v, 1)
-	bar.value = value
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 12)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("0d1016")
-	bg.set_corner_radius_all(3)
-	var fg := StyleBoxFlat.new()
-	fg.bg_color = fill
-	fg.set_corner_radius_all(3)
-	bar.add_theme_stylebox_override("background", bg)
-	bar.add_theme_stylebox_override("fill", fg)
-	box.add_child(bar)
-	return box
-
-
 ## Картинка врага/предмета: пиксельный лист (есть .json рядом) — PixelSheetSprite низом по центру box,
 ## увеличение целое ×4; иначе обычная картинка Build9, вписанная в box.
 static func art_rect(path: String, box: Rect2, tag: String = "idle") -> TextureRect:

@@ -88,14 +88,6 @@ func _title() -> String:
 	return "Сцена сменилась"
 
 
-func _speaker() -> String:
-	if session.state.phase == "crash":
-		return "Хозяин"
-	if session.state.room_kind == "boss":
-		return "Хозяин"
-	return "Результат"
-
-
 func _status_text() -> String:
 	if session.state.phase == "crash":
 		return "БОДРОСТЬ 0  |  пора в коробку"

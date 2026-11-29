@@ -44,12 +44,6 @@ static func path_asset_path(manifest: Dictionary, kind: String) -> String:
 	return asset_path(manifest, "path", kind)
 
 
-static func intent_asset_path(manifest: Dictionary, intent_kind: String, _revealed: bool) -> String:
-	if intent_kind == "prepare":
-		return asset_path(manifest, "intent", "prepare")
-	return asset_path(manifest, "intent", "revealed")
-
-
 static func card_asset_path(manifest: Dictionary, key: String) -> String:
 	return asset_path(manifest, "cards", key)
 

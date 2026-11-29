@@ -56,17 +56,6 @@ static func preview_line(card: Dictionary, full: bool = true, bonus_dmg: int = 0
 	return " · ".join(bits)
 
 
-static func preview_story(card: Dictionary, full: bool = true) -> String:
-	if not full:
-		return ""
-	var resolve := str(card.get("resolve", "")).strip_edges()
-	if resolve == "":
-		return ""
-	if resolve.length() > 90:
-		return resolve.substr(0, 87) + "…"
-	return resolve
-
-
 static func apply(card: Dictionary, state: RunState, combat: CombatState = null, write_meta: bool = true) -> String:
 	var bits: PackedStringArray = []
 	for eff in card.get("effects", []):

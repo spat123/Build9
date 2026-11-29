@@ -2,7 +2,6 @@ extends Node
 ## Human-readable tags + icons for instant scanning.
 ## Внутренние ключи (law, chaos, bug…) не меняются — меняются только подписи для игрока («Меч и миска»).
 
-const ORDER := ["law", "chaos", "speed", "charm", "bug", "faith", "violence", "meta"]
 
 const DATA := {
 	"law": {"icon": "♛", "name": "Достоинство", "hint": "осанка, этикет, «так подобает рыцарю»"},

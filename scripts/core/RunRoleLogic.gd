@@ -6,14 +6,6 @@ const SHIELD_BONUS_USED := "shieldbearer_bonus_used"
 const REVEAL_DRAW_USED := "tracker_reveal_draw_used"
 
 
-static func reveal_text(state) -> String:
-	var role_card: Dictionary = ContentDB.get_card(str(state.role_card_id))
-	var hero_card: Dictionary = ContentDB.get_card(str(state.hero_card_id))
-	var role_name: String = str(role_card.get("name", state.role_id))
-	var hero_name: String = str(hero_card.get("name", state.hero_card_id))
-	return "%s.\nСвойство: %s.\nОружие: %s." % [role_name, passive_text(str(state.role_id)), hero_name]
-
-
 static func apply_opening_passive(state, combat, current_text: String) -> String:
 	if combat == null:
 		return current_text

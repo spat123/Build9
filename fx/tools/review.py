@@ -2,7 +2,7 @@
 """Проверка эффектов глазами: каждый кадр эффекта в сцене боя — фон гостиной, Мави и чудовище, всё ×N
 ближайшим соседом, эффект поставлен по своему якорю (anchor из fx/tools/effects.json).
 
-    python3 fx/tools/review.py                 обзор всех: fx/_overview.png (рабочий файл)
+    python3 fx/tools/review.py                 обзор всех: fx/tools/_overview.png (рабочий файл; в fx/ Godot его импортировал)
     python3 fx/tools/review.py claw --scale 4  лист кадров одного эффекта в $TMPDIR/fx_review/claw.png
 """
 import json, os, sys
@@ -151,8 +151,8 @@ def overview(names, scale=3, max_frames=12):
             out.paste(t, (x, y + lab + 18))
             x += t.width + pad
         y += max(t.height for _, t in tiles) + lab + pad + 18
-    out.save(FX / "_overview.png")
-    print(FX / "_overview.png", out.size)
+    out.save(FX / "tools" / "_overview.png")
+    print(FX / "tools" / "_overview.png", out.size)
 
 
 if __name__ == "__main__":

@@ -29,3 +29,6 @@ tools/earshot/.venv/
 tools/pixelfx/records/
 tools/pixelfx/node_modules/
 tools/pixelfx/sheets/
+
+# рабочий лист обзора эффектов (fx/tools/review.py)
+fx/tools/_overview.png
