@@ -21,35 +21,23 @@ func _build() -> void:
 	for child in get_children():
 		child.queue_free()
 
-	var built := RunStageScaffold.build(
-		self,
-		session,
-		"Ларек хотфиксов",
-		session.stake_line,
-		"",
-		"",
-		{
-			"show_actor": false
-		}
-	)
-	var stage: Control = built["stage"]
-
-	var status := RunStageScaffold.add_status_strip(stage, "HOTFIX MARKET  |  торговля стала overlay-панелью поверх мира")
-	RunStageScaffold.animate_node_in(status, Vector2(0, 10), 0.04, 0.22)
+	var stage := SceneStageBuilder.add_backdrop(self, RunStageScaffold.resolve_backdrop_path(session))
+	var hero := SceneStageBuilder.add_hero_foreground(stage, Vector2(114, 318))
+	var animation := hero.get_meta("anim") as HeroAnimSprite
+	animation.set_mode("idle")
 
 	var overlay := RunStageScaffold.add_dialog_overlay(
 		stage,
-		"Ларек хотфиксов",
-		session.narrator_line,
+		"Лавка",
+		"Хрустики %d" % session.state.gold,
 		{
-			"position": Vector2(282, 214),
-			"size": Vector2(940, 404),
-			"portrait_path": ContentDB.narrator_portrait_path(),
-			"portrait_caption": "торговец",
+			"position": Vector2(348, 169),
+			"size": Vector2(892, 416),
 			"border": UiKit.C_GOLD
 		}
 	)
 	var panel: Control = overlay["panel"]
+	panel.z_index = 260
 	var content: VBoxContainer = overlay["content"]
 	RunStageScaffold.animate_node_in(panel, Vector2(0, 18), 0.08, 0.24)
 
@@ -72,7 +60,7 @@ func _build() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(spacer)
-	var leave := UiKit.button("Уйти из магазина", false)
+	var leave := UiKit.button("Уйти из лавки", false)
 	leave.custom_minimum_size = Vector2(220, 44)
 	leave.pressed.connect(func() -> void:
 		session.leave_shop()
@@ -85,7 +73,8 @@ func _build_offer_card(index: int) -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(222, 214)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UiKit.style_panel(panel, Color("151a24"), UiKit.C_GOLD)
+	var offer_color := Color("22263a") if item.get("kind") == "talisman" else Color("151a24")
+	UiKit.style_panel(panel, offer_color, UiKit.C_GOLD)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -97,7 +86,7 @@ func _build_offer_card(index: int) -> Control:
 	var title := UiKit.label(str(item.get("name", "?")), 16, UiKit.C_TEXT, false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	head.add_child(UiKit.label("%d 🪙" % int(item.get("price", 0)), 15, UiKit.C_GOLD, false))
+	head.add_child(UiKit.label("%d %s" % [int(item.get("price", 0)), TagLexicon.GOLD_ICON], 15, UiKit.C_GOLD, false))
 
 	box.add_child(UiKit.label(str(item.get("blurb", "")), 12, UiKit.C_MUTED))
 	box.add_child(_kind_badge(str(item.get("kind", "")), item))
@@ -106,7 +95,8 @@ func _build_offer_card(index: int) -> Control:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 
-	var buy := UiKit.button("Купить", true)
+	var replacing: bool = item.get("kind") == "talisman" and not session.state.talisman_id.is_empty()
+	var buy := UiKit.button("Заменить талисман" if replacing else "Купить", true)
 	buy.disabled = session.state.gold < int(item.get("price", 0))
 	buy.pressed.connect(func() -> void:
 		session.buy_shop_item(index)
@@ -121,12 +111,15 @@ func _kind_badge(kind: String, item: Dictionary) -> Control:
 	var label_text := "Ассортимент"
 	match kind:
 		"card":
-			label_text = "Карта в колоду забега"
+			label_text = "Карта в колоду похода"
 		"item":
-			label_text = "Расходник в карман"
+			label_text = "Припас в заначку"
 		"heal":
-			label_text = "Лечение стабильности +%d" % int(item.get("amount", 0))
+			label_text = "Бодрость +%d" % int(item.get("amount", 0))
 		"upgrade_hero":
 			label_text = "Усиление оружия +1"
+		"talisman":
+			var worn := ContentDB.get_talisman(session.state.talisman_id)
+			label_text = "Талисман" if worn.is_empty() else "Заменит «%s»" % str(worn["name"])
 	panel.add_child(UiKit.label(label_text, 12, UiKit.C_INFO))
 	return panel

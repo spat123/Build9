@@ -1,0 +1,6 @@
+{"name": "cannon_dry", "says": "a cannon firing close", "space": "dry",
+ "layers": [
+  {"sound": "explosion/near", "pitch": -4.0, "gain": 0.0},
+  {"sound": "gunshot/rifle", "pitch": -10.0, "gain": -4.0},
+  {"sound": "boom/heavy", "pitch": -3.0, "gain": -8.0}
+ ]}

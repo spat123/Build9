@@ -1,0 +1,6 @@
+{"name": "coin_two_note", "says": "a coin pickup, two bright metallic rings", "space": "dry",
+ "layers": [
+  {"sound": "tick/metal", "pitch": 0.0, "gain": -10.0},
+  {"sound": "note/coin", "pitch": 0.0, "at": 0.0, "gain": 0.0},
+  {"sound": "note/coin", "pitch": 7.0, "at": 0.09, "gain": -3.0}
+ ]}

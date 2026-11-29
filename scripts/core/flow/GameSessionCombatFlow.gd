@@ -8,35 +8,43 @@ static func prepare_path_combat_transition(session, kind: String) -> void:
 	session.scene_pressure = int(session.current_zone.get("pressure", 1))
 	session.current_event = {}
 
-	var enemy: Dictionary = _roll_enemy(session, kind == "elite")
-	session.pending_room_kind = kind
-	session.pending_room_elite = kind == "elite"
+	session.pending_transition_title = "Подготовка к бою"
+	session.pending_transition_subtitle = ""
+	session.narrator_line = "На дороге впереди что-то шевельнулось."
+	session.stake_line = "Выбери карту в стартовую руку или начни бой."
+	session.extra_wave_pending = kind == "elite"
+	queue_approach(session, _roll_enemy(session, session.extra_wave_pending), _combat_backdrop_path(session), session.extra_wave_pending)
+
+
+static func queue_approach(session, enemy: Dictionary, backdrop_path: String, elite: bool = false) -> void:
+	session.combat = null
+	session.pending_room_kind = str(session.state.room_kind)
+	session.pending_room_elite = elite
 	session.pending_enemy = enemy.duplicate(true)
-	session.pending_transition_backdrop_path = _combat_backdrop_path(session)
-	session.pending_transition_title = "Скоро бой"
-	session.pending_transition_subtitle = "Пока бежишь — переложи карманы. Можно ударить сразу."
-	session.scene_backdrop_path = session.pending_transition_backdrop_path
-	session.narrator_line = "Дорога пустая. Справа мигает предупреждение."
-	session.stake_line = "Контакт ещё не виден. Есть время переложить карманы."
+	session.pending_ready_card = ""
+	session.pending_transition_backdrop_path = backdrop_path
+	session.scene_backdrop_path = backdrop_path
 	session.last_resolve_text = ""
-	if kind == "elite":
-		session.extra_wave_pending = true
-	else:
-		session.extra_wave_pending = false
 	session.ui_mode = "approach"
+	if session.is_moonroad():
+		commit_pending_room_transition(session)
+		return
 	session.emit_state_changed()
 
 
 static func commit_pending_room_transition(session) -> void:
-	if session.pending_enemy.is_empty():
+	if not session.is_preparing_battle():
 		return
 	var enemy: Dictionary = session.pending_enemy.duplicate(true)
+	var ready_card: String = session.pending_ready_card if session.pending_ready_card in session.ready_card_choices() else ""
+	var boss: bool = session.pending_room_kind == "boss"
 	begin_enemy_combat(
 		session,
 		enemy,
 		session.pending_transition_backdrop_path,
-		str(enemy.get("blurb", "Бой.")),
-		"Стойка. Карты снизу, телеметрия над врагом, дорога та же."
+		session.narrator_line if boss else str(enemy.get("blurb", "Бой.")),
+		session.stake_line if boss else "Стойка. Карты снизу, чутьё — над врагом.",
+		ready_card
 	)
 
 
@@ -44,6 +52,7 @@ static func clear_pending_transition(session) -> void:
 	session.pending_room_kind = ""
 	session.pending_room_elite = false
 	session.pending_enemy = {}
+	session.pending_ready_card = ""
 	session.pending_transition_backdrop_path = ""
 	session.pending_transition_title = ""
 	session.pending_transition_subtitle = ""
@@ -56,28 +65,34 @@ static func start_combat(session, elite: bool) -> void:
 		session.extra_wave_pending = false
 	var enemy: Dictionary = _roll_enemy(session, elite)
 	var backdrop_path: String = _combat_backdrop_path(session)
+	if session.state.zone_index > 0:
+		session.pending_transition_title = "Подготовка к бою"
+		queue_approach(session, enemy, backdrop_path, elite)
+		return
 	begin_enemy_combat(
 		session,
 		enemy,
 		backdrop_path,
 		str(enemy.get("blurb", "Бой.")),
-		"Стойка. Карты снизу, телеметрия над врагом, дорога та же."
+		"Стойка. Карты снизу, чутьё — над врагом."
 	)
 
 
-static func begin_enemy_combat(session, enemy: Dictionary, backdrop_path: String, narrator_line: String, stake_line: String) -> void:
+static func begin_enemy_combat(session, enemy: Dictionary, backdrop_path: String, narrator_line: String, stake_line: String, ready_card: String = "") -> void:
 	clear_pending_transition(session)
+	session.enemy_action = ""
+	session.claw_echo = false
 	session.combat = CombatState.new()
 	session.combat.setup(enemy)
-	session.state.begin_combat()
+	session.state.begin_combat(ready_card)
 	session.combat.roll_next_intent(session.state.rng)
 	var opening: String = RunRoleLogic.apply_opening_passive(session.state, session.combat, "")
 	if session.state.enemy_strikes_first:
-		var first_hit: PackedStringArray = session.combat.apply_enemy_turn(session.state)
+		var first_hit := _apply_enemy_turn(session)
 		session.combat.roll_next_intent(session.state.rng)
 		var upkeep: PackedStringArray = session.state.start_player_turn()
 		var bits: PackedStringArray = PackedStringArray()
-		bits.append("Враг бьёт первым. Initiative сломана.")
+		bits.append("Враг бьёт первым: меча больше нет.")
 		for line in first_hit:
 			bits.append(line)
 		for line2 in upkeep:
@@ -97,24 +112,42 @@ static func begin_enemy_combat(session, enemy: Dictionary, backdrop_path: String
 	session.emit_state_changed()
 
 
-static func play_from_hand(session, card_id: String) -> void:
-	if session.combat == null:
+static func inspect_weak_point(session) -> void:
+	if session.ui_mode != "combat" or session.combat == null or not session.combat.can_inspect_weak_point():
+		return
+	if session.state.focus < CombatState.INSPECTION_COST:
+		return
+	session.state.change_focus(-CombatState.INSPECTION_COST)
+	if session.combat.bell_is_winding_up():
+		session.combat.bell_inspected = true
+		session.last_resolve_text = "В лунном свете Мави замечает верёвку. Её можно срезать «Когтями»."
+	else:
+		session.combat.dragon_axis_seen = true
+		session.last_resolve_text = "В лунном свете Мави замечает ось флюгера. Её можно заклинить «Когтями»."
+	var draw_note := RunRoleLogic.draw_on_reveal(session.state)
+	if not draw_note.is_empty():
+		session.last_resolve_text += "\n" + draw_note
+	session.emit_state_changed()
+
+
+static func play_from_hand(session, card_id: String, target_weak_point: bool = false, refresh: bool = true) -> void:
+	if session.ui_mode != "combat" or session.combat == null:
 		return
 	if not session.state.can_play_card(card_id):
+		return
+	if target_weak_point and (card_id != CombatState.WEAK_POINT_CARD or not session.combat.can_target_weak_point()):
 		return
 	var card: Dictionary = ContentDB.get_card(card_id)
 	if card.is_empty():
 		return
-	session.state.last_played_id = card_id
-	session.state.spend_action_points(session.state.card_cost(card_id))
-	if card_id == session.state.hero_card_id:
-		session.state.set_turn_flag("weapon_used", true)
-	session.last_resolve_text = EffectResolver.apply(card, session.state, session.combat)
-	session.state.move_played_card(card_id, card)
+	if not target_weak_point and session.state.card_hits(card_id) == 2 \
+			and session.state.card_damage(card_id) < session.combat.enemy_hp + session.combat.enemy_armor:
+		session.claw_echo = true
+	session.last_resolve_text = resolve_combat_card(session.state, session.combat, card, target_weak_point)
 	if bool(card.get("strip_weapon", false)):
-		session.narrator_line = "Это не скилл. Это DiscardWeapon() на подтверждении. Извини."
-		session.stake_line = "Меч не вернётся. Дальше блок и чужая initiative."
-		var punish: PackedStringArray = session.combat.apply_enemy_turn(session.state)
+		session.narrator_line = "Мавик, это было моё. Ладно, потом достану из-под дивана."
+		session.stake_line = "Меч не вернётся. Дальше — блок, а враги бьют первыми."
+		var punish := _apply_enemy_turn(session)
 		if punish.size() > 0:
 			session.last_resolve_text += "\n" + "\n".join(punish)
 		session.combat.roll_next_intent(session.state.rng)
@@ -122,7 +155,30 @@ static func play_from_hand(session, card_id: String) -> void:
 		_win_combat(session)
 		return
 	session.ui_mode = "combat"
-	session.emit_state_changed()
+	if refresh:
+		session.emit_state_changed()
+
+
+static func resolve_combat_card(state: RunState, combat: CombatState, card: Dictionary,
+		target_weak_point: bool = false, write_meta: bool = true) -> String:
+	var card_id := str(card["id"])
+	state.last_played_id = card_id
+	state.spend_action_points(state.card_cost(card_id))
+	if card_id == state.hero_card_id:
+		state.set_turn_flag("weapon_used", true)
+	var result: String
+	if not target_weak_point:
+		result = EffectResolver.apply(card, state, combat, write_meta)
+	else:
+		state.set_combat_flag(RunState.COUNTER_READY, false)
+		if combat.bell_is_winding_up():
+			combat.cut_bell_rope()
+			result = "Мави срезает верёвку. Набат сорван."
+		else:
+			combat.jam_dragon_axis()
+			result = "Ось заклинило. Следующее дыхание на %d урона." % combat.prepared_attack_damage()
+	state.move_played_card(card_id, card)
+	return result
 
 
 static func use_inventory_item(session, index: int) -> void:
@@ -148,34 +204,37 @@ static func use_inventory_item(session, index: int) -> void:
 				dealt
 			]
 		"reveal_intent":
-			session.combat.reveal_intent()
-			session.last_resolve_text = "Ты используешь %s. Телеметрия уточнена." % str(item.get("name", item_id))
+			var first_reveal: bool = session.combat.reveal_intent()
+			session.last_resolve_text = "Ты используешь %s. Чутьё: замысел ясен." % str(item.get("name", item_id))
+			if first_reveal:
+				var draw_note := RunRoleLogic.draw_on_reveal(session.state)
+				if not draw_note.is_empty():
+					session.last_resolve_text += "\n" + draw_note
 		_:
-			session.last_resolve_text = "Предмет срабатывает, но мир делает вид, что все было по плану."
+			session.last_resolve_text = "Предмет срабатывает. Мави делает вид, что так и задумано."
 	if session.combat.is_defeated():
 		_win_combat(session)
 		return
 	session.emit_state_changed()
 
 
-static func end_player_turn(session) -> void:
+static func end_player_turn(session, held_cards: PackedStringArray = PackedStringArray()) -> void:
 	if session.ui_mode != "combat" or session.combat == null:
 		return
-	var lines: PackedStringArray = session.combat.apply_enemy_turn(session.state)
+	var lines := _apply_enemy_turn(session)
 	session.last_resolve_text = "\n".join(lines)
 	if session.state.is_crashed():
-		session.last_resolve_text += "\n⚠ Краш в бою."
+		session.last_resolve_text += "\n⚠ Мави уснул посреди боя."
 		session.ui_mode = "resolve"
 		session.emit_state_changed()
 		return
-	session.combat.roll_next_intent(session.state.rng)
-	var upkeep: PackedStringArray = session.state.start_player_turn()
+	var upkeep := start_next_turn(session.state, session.combat, held_cards)
 	if upkeep.size() > 0:
 		if session.last_resolve_text != "":
 			session.last_resolve_text += "\n"
 		session.last_resolve_text += "\n".join(upkeep)
 	if session.state.is_crashed():
-		session.last_resolve_text += "\n⚠ Баги добили билд между ходами."
+		session.last_resolve_text += "\n⚠ Помехи доконали: Мави уснул между ходами."
 		session.ui_mode = "resolve"
 		session.emit_state_changed()
 		return
@@ -183,9 +242,40 @@ static func end_player_turn(session) -> void:
 	session.emit_state_changed()
 
 
+static func start_next_turn(state: RunState, combat: CombatState, held_cards: PackedStringArray = PackedStringArray()) -> PackedStringArray:
+	var carried_block := 0
+	if combat.is_preparing():
+		var limit := int(state.turn_flags.get(RunState.BLOCK_ON_PREPARE, 0))
+		carried_block = mini(state.block, limit)
+	combat.roll_next_intent(state.rng)
+	return state.start_player_turn(carried_block, held_cards)
+
+
+static func _apply_enemy_turn(session) -> PackedStringArray:
+	session.enemy_action = "" if session.combat.bell_attack_silenced() else str(session.combat.current_intent.get("kind", ""))
+	return session.combat.apply_enemy_turn(session.state)
+
+
 static func _win_combat(session) -> void:
+	if session.ui_mode != "combat" or session.combat == null or not session.combat.is_defeated():
+		return
+	session.state.combat_flags.erase(RunState.PLAN_FOLLOWUP)
+	var beaten: Dictionary = ContentDB.get_enemy(str(session.combat.enemy_id))
+	if ContentDB.enemy_truth_path(str(session.combat.enemy_id)) != "" and str(beaten.get("truth_line", "")) != "":
+		session.owner_view = {
+			"enemy_id": str(session.combat.enemy_id),
+			"line": str(beaten["truth_line"]),
+			"caption": str(beaten.get("truth_caption", "")),
+			"backdrop_path": session.scene_backdrop_path,
+		}
 	session.state.add_gold(session.combat.enemy_gold)
-	session.last_resolve_text += "\n\nПобеда! +%d золота." % session.combat.enemy_gold
+	session.last_resolve_text += "\n\nПобеда! +%d хрустиков." % session.combat.enemy_gold
+	var bounty: Dictionary = session.combat_bounty()
+	if not bounty.is_empty() and session.is_combat_bounty_met(bounty):
+		var bonus := int(bounty["gold"])
+		session.state.add_gold(bonus)
+		session.state.set_combat_flag(RunState.BOUNTY_GOLD, bonus)
+		session.last_resolve_text += "\nПоручение выполнено · +%d хрустика" % bonus
 	if GameSessionPrologueFlow.after_combat_win(session):
 		return
 	if session.state.room_kind == "boss":
@@ -193,16 +283,14 @@ static func _win_combat(session) -> void:
 		session.ui_mode = "resolve"
 		session.emit_state_changed()
 		return
-	session.pending_transition_title = "Сектор очищен: %s" % session.combat.enemy_name
-	session.pending_transition_subtitle = "Пыль оседает. Маршрут снова открыт."
 	session.scene_backdrop_path = ContentDB.zone_asset_path(str(session.current_zone.get("id", "")))
-	session.narrator_line = "Контакт закрыт. Герой снова срывается вправо по той же дороге."
-	session.stake_line = "Впереди на дороге может блестеть лут."
 	session.ui_mode = "combat_return_transition"
-	session.emit_state_changed()
+	commit_post_combat_transition(session)
 
 
 static func commit_post_combat_transition(session) -> void:
+	if session.ui_mode != "combat_return_transition":
+		return
 	session.combat = null
 	if session.loot_after_combat:
 		session.prepare_road_loot()
@@ -213,18 +301,11 @@ static func commit_post_combat_transition(session) -> void:
 
 static func prepare_followup_wave(session) -> void:
 	var enemy: Dictionary = _roll_enemy(session, false)
-	session.pending_room_kind = str(session.state.room_kind)
-	session.pending_room_elite = false
-	session.pending_enemy = enemy.duplicate(true)
-	session.pending_transition_backdrop_path = _combat_backdrop_path(session)
-	session.pending_transition_title = "Ещё контакт"
-	session.pending_transition_subtitle = "Вторая волна. Справа снова алерт."
-	session.scene_backdrop_path = session.pending_transition_backdrop_path
-	session.narrator_line = "Дорога не пустая. Справа снова мигает бой."
-	session.stake_line = "Вторая волна сектора. Можно переложить карманы."
-	session.last_resolve_text = ""
-	session.ui_mode = "approach"
-	session.emit_state_changed()
+	session.pending_transition_title = "Вторая волна"
+	session.pending_transition_subtitle = ""
+	session.narrator_line = "За поворотом снова зашуршала трава."
+	session.stake_line = "Вторая волна. Можно перебрать заначку."
+	queue_approach(session, enemy, _combat_backdrop_path(session))
 
 
 static func _roll_enemy(session, elite: bool) -> Dictionary:
@@ -235,7 +316,7 @@ static func _roll_enemy(session, elite: bool) -> Dictionary:
 	if session.current_zone.has(pool_key):
 		pool = session.current_zone[pool_key]
 	if pool.is_empty():
-		pool = ["rat_swarm"]
+		pool = ["moonroad_scarecrow"]
 	var last_index: int = pool.size() - 1
 	if last_index < 0:
 		last_index = 0
@@ -248,7 +329,7 @@ static func _roll_enemy(session, elite: bool) -> Dictionary:
 			"hp": 8,
 			"damage": 1,
 			"gold": 5,
-			"blurb": "UNKNOWN ENEMY"
+			"blurb": "Неведомое чудовище."
 		}
 	return enemy
 

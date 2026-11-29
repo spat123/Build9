@@ -1,0 +1,6 @@
+{"name": "hurt", "says": "a cat hissing short and angry after being hit", "space": "dry",
+ "built": "Кошачье шипение, обрезанное до полсекунды с мягким хвостом, под ним глухой удар.",
+ "layers": [
+  {"sound": "cat/hiss", "cut": [0.04, 0.56], "fade_in": 0.02, "fade_out": 0.14, "gain": 0},
+  {"sound": "hurt/thud", "pitch": 2, "gain": -10, "cut": [0, 0.25], "fade_out": 0.08}
+ ]}

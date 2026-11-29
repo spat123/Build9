@@ -13,6 +13,45 @@ const C_BAD := Color("e07a6a")
 const C_INFO := Color("6aa7e0")
 const C_GOLD := Color("e6c35c")
 
+## Пиксельный шрифт заголовков, цифр и кнопок (решение пользователя 2026-11-26): Press Start 2P, OFL
+## (`assets/fonts/PressStart2P-OFL.txt`). Длинные тексты (с переносом строк) остаются гладким шрифтом.
+const PIXEL_FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"
+static var _pixel_font: FontFile
+
+
+static func pixel_font() -> Font:
+	if _pixel_font == null:
+		var f := load(PIXEL_FONT_PATH) as FontFile
+		if f == null:
+			return null
+		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+		f.hinting = TextServer.HINTING_NONE
+		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		f.fallbacks = [ThemeDB.fallback_font]  # ♥, 🍪 и прочего в шрифте нет — берём из обычного
+		_pixel_font = f
+	return _pixel_font
+
+
+## Родная сетка Press Start 2P — 8 px: размеры только кратные 8, иначе буквы плывут.
+static func pixel_size(size: int) -> int:
+	if size <= 12:
+		return 8
+	if size <= 22:
+		return 16
+	if size <= 30:
+		return 24
+	if size <= 40:
+		return 32
+	return 40
+
+
+static func use_pixel_font(c: Control, size: int) -> void:
+	var f := pixel_font()
+	if f == null:
+		return
+	c.add_theme_font_override("font", f)
+	c.add_theme_font_size_override("font_size", pixel_size(size))
+
 
 static func style_panel(panel: PanelContainer, bg: Color = C_PANEL, border: Color = C_LINE) -> void:
 	var sb := StyleBoxFlat.new()
@@ -34,6 +73,8 @@ static func label(text: String, size: int = 16, color: Color = C_TEXT, autowrap:
 	l.add_theme_color_override("font_color", color)
 	if autowrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elif size >= 18:  # короткий крупный — заголовок: пиксельный шрифт
+		use_pixel_font(l, size)
 	return l
 
 
@@ -56,6 +97,7 @@ static func button(text: String, primary: bool = false) -> Button:
 	sb_h.bg_color = sb.bg_color.lightened(0.08)
 	b.add_theme_stylebox_override("hover", sb_h)
 	b.add_theme_color_override("font_color", Color("1a1408") if primary else C_TEXT)
+	use_pixel_font(b, 14)
 	return b
 
 
@@ -84,6 +126,22 @@ static func meter_row(title: String, value: int, max_v: int, fill: Color) -> Con
 	bar.add_theme_stylebox_override("fill", fg)
 	box.add_child(bar)
 	return box
+
+
+## Картинка врага/предмета: пиксельный лист (есть .json рядом) — PixelSheetSprite низом по центру box,
+## увеличение целое ×4; иначе обычная картинка Build9, вписанная в box.
+static func art_rect(path: String, box: Rect2, tag: String = "idle") -> TextureRect:
+	if PixelSheetSprite.has_sheet(path):
+		var spr := PixelSheetSprite.new()
+		if spr.load_sheet(path):
+			spr.place_bottom_center(box)
+			spr.play(tag)
+			return spr
+	var rect := texture_rect_from_path(path, box.size.x, box.size.y)
+	if rect != null:
+		rect.position = box.position
+		rect.size = box.size
+	return rect
 
 
 static func texture_rect_from_path(path: String, width: float, height: float, fill_rect: bool = false) -> TextureRect:

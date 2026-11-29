@@ -26,7 +26,7 @@ func _build() -> void:
 		session,
 		"",
 		"",
-		"Рассказчик",
+		"Хозяин",
 		session.narrator_line,
 		{
 			"backdrop_path": ContentDB.hub_asset_path(),

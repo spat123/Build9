@@ -1,0 +1,7 @@
+{"name": "claw", "says": "a cat's paw swipe: a fast short whoosh and a dry claw scratch", "space": "dry",
+ "built": "Быстрый взмах чуть выше обычного, в нём сухой «чирк» спички — царапок, и лёгкий шлепок лапы по цели.",
+ "layers": [
+  {"sound": "whoosh/fast", "pitch": 3, "gain": -2, "cut": [0, 0.28], "fade_out": 0.08},
+  {"sound": "shine/match", "pitch": 3, "at": 0.05, "gain": -3, "cut": [0, 0.24], "fade_out": 0.08},
+  {"sound": "hit/slap", "pitch": 5, "at": 0.07, "gain": -12}
+ ]}

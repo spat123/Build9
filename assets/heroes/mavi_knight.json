@@ -1,0 +1,275 @@
+{
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 860
+    },
+    {
+      "frame": {
+        "x": 94,
+        "y": 0,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 330
+    },
+    {
+      "frame": {
+        "x": 188,
+        "y": 0,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 95
+    },
+    {
+      "frame": {
+        "x": 282,
+        "y": 0,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 74
+    },
+    {
+      "frame": {
+        "x": 376,
+        "y": 0,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 74
+    },
+    {
+      "frame": {
+        "x": 470,
+        "y": 0,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 74
+    },
+    {
+      "frame": {
+        "x": 564,
+        "y": 0,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 74
+    },
+    {
+      "frame": {
+        "x": 658,
+        "y": 0,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 74
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 76,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 74
+    },
+    {
+      "frame": {
+        "x": 94,
+        "y": 76,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 74
+    },
+    {
+      "frame": {
+        "x": 188,
+        "y": 76,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 74
+    },
+    {
+      "frame": {
+        "x": 282,
+        "y": 76,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 93
+    },
+    {
+      "frame": {
+        "x": 376,
+        "y": 76,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 77
+    },
+    {
+      "frame": {
+        "x": 470,
+        "y": 76,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 106
+    },
+    {
+      "frame": {
+        "x": 564,
+        "y": 76,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 95
+    },
+    {
+      "frame": {
+        "x": 658,
+        "y": 76,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 110
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 152,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 150
+    },
+    {
+      "frame": {
+        "x": 94,
+        "y": 152,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 105
+    },
+    {
+      "frame": {
+        "x": 188,
+        "y": 152,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 105
+    },
+    {
+      "frame": {
+        "x": 282,
+        "y": 152,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 140
+    },
+    {
+      "frame": {
+        "x": 376,
+        "y": 152,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 90
+    },
+    {
+      "frame": {
+        "x": 470,
+        "y": 152,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 1000
+    },
+    {
+      "frame": {
+        "x": 564,
+        "y": 152,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 110
+    },
+    {
+      "frame": {
+        "x": 658,
+        "y": 152,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 540
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 228,
+        "w": 94,
+        "h": 76
+      },
+      "duration": 540
+    }
+  ],
+  "meta": {
+    "frameTags": [
+      {
+        "name": "ready",
+        "from": 0,
+        "to": 2,
+        "direction": "forward"
+      },
+      {
+        "name": "run",
+        "from": 3,
+        "to": 10,
+        "direction": "forward"
+      },
+      {
+        "name": "attack",
+        "from": 11,
+        "to": 14,
+        "direction": "forward"
+      },
+      {
+        "name": "guard",
+        "from": 15,
+        "to": 17,
+        "direction": "forward"
+      },
+      {
+        "name": "hurt",
+        "from": 18,
+        "to": 20,
+        "direction": "forward"
+      },
+      {
+        "name": "sit",
+        "from": 21,
+        "to": 22,
+        "direction": "forward"
+      },
+      {
+        "name": "sleep",
+        "from": 23,
+        "to": 24,
+        "direction": "forward"
+      }
+    ]
+  }
+}

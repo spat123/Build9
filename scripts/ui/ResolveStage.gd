@@ -43,8 +43,6 @@ func _build() -> void:
 		{
 			"position": Vector2(402, 242),
 			"size": Vector2(790, 338),
-			"portrait_path": ContentDB.narrator_portrait_path(),
-			"portrait_caption": _speaker(),
 			"border": UiKit.C_ACCENT if session.state.phase != "crash" else UiKit.C_BAD
 		}
 	)
@@ -80,9 +78,9 @@ func _build() -> void:
 
 func _title() -> String:
 	if session.state.phase == "crash":
-		return "Сборка сорвалась"
+		return "Мави уснул"
 	if session.state.room_kind == "boss":
-		return "Финальный отклик"
+		return "После битвы"
 	if session.state.phase == "pick_role":
 		return ""
 	if session.state.room_kind in ["event", "quest"]:
@@ -92,17 +90,17 @@ func _title() -> String:
 
 func _speaker() -> String:
 	if session.state.phase == "crash":
-		return "Система"
+		return "Хозяин"
 	if session.state.room_kind == "boss":
-		return "Рассказчик"
+		return "Хозяин"
 	return "Результат"
 
 
 func _status_text() -> String:
 	if session.state.phase == "crash":
-		return "BUILD FAILED  |  сессия требует финального разбора"
+		return "БОДРОСТЬ 0  |  пора в коробку"
 	if session.state.room_kind == "boss":
-		return "FINAL SECTOR  |  петля почти закрыта"
+		return "ЛОГОВО ЗМЕЯ  |  подвиг почти совершён"
 	if session.state.phase == "pick_role":
-		return "RUN INIT  |  канон забега только что зафиксирован"
-	return "STATE UPDATED  |  дорожка ждет следующего шага"
+		return "ПОХОД НАЧАТ  |  повадка выбрана"
+	return "ХОД СДЕЛАН  |  королевство ждёт следующего шага"

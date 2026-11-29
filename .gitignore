@@ -23,3 +23,9 @@ builds/
 *.exe
 *.pck
 *.zip
+
+# Набор инструментов (pixel-game, 2026-11-26)
+tools/earshot/.venv/
+tools/pixelfx/records/
+tools/pixelfx/node_modules/
+tools/pixelfx/sheets/

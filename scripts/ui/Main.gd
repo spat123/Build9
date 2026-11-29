@@ -5,14 +5,17 @@ var session: GameSession
 var world_stage: SideRunnerStage
 var inventory_drawer_open: bool = false
 var map_drawer_open: bool = false
-var opened_approach_inventory: bool = false
 
 const WORLD_MODES := ["intro", "choose_one", "boom", "path", "path_transition", "approach", "loot", "explore", "combat", "combat_return_transition"]
+const FORGE_STAGE := preload("res://scripts/ui/ForgeStage.gd")
 
 
 func _ready() -> void:
 	$Bg.color = UiKit.C_BG
 	_build_menu()
+	# Для проверки без кликов: Godot --path . -- --autostart (сразу новый забег).
+	if "--autostart" in OS.get_cmdline_user_args():
+		_start_run.call_deferred()
 
 
 func _clear_root() -> void:
@@ -46,20 +49,20 @@ func _build_menu() -> void:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_theme_constant_override("separation", 12)
 	header.add_child(left)
-	left.add_child(UiKit.label("BUILD 0.9", 48, UiKit.C_ACCENT, false))
-	left.add_child(UiKit.label("2D side-view auto-runner: карты, карманы, телеметрия врагов и багованная постановка.", 16, UiKit.C_MUTED))
-	left.add_child(UiKit.label("Старт ♥ %d · студия: %d забегов · тикетов %d" % [
+	left.add_child(UiKit.label("МЕЧ И МИСКА", 48, UiKit.C_ACCENT, false))
+	left.add_child(UiKit.label("Сэр Мави Серый отправляется по Лунной дороге.", 16, UiKit.C_MUTED))
+	left.add_child(UiKit.label("Бодрость на старте ♥ %d · походов: %d · сокровищ: %d" % [
 		RunState.starting_stability(),
 		MetaSave.runs_completed,
 		MetaSave.currency
 	], 13, UiKit.C_INFO))
 
-	var start := UiKit.button("Начать сессию QA", true)
+	var start := UiKit.button("Отправиться в поход", true)
 	start.custom_minimum_size = Vector2(0, 48)
 	start.pressed.connect(_start_run)
 	left.add_child(start)
 	if RunSave.has_run():
-		var cont := UiKit.button("Продолжить забег")
+		var cont := UiKit.button("Продолжить поход")
 		cont.custom_minimum_size = Vector2(0, 44)
 		cont.pressed.connect(_continue_run)
 		left.add_child(cont)
@@ -80,16 +83,14 @@ func _build_menu() -> void:
 	var iv := VBoxContainer.new()
 	iv.add_theme_constant_override("separation", 8)
 	info_panel.add_child(iv)
-	iv.add_child(UiKit.label("Петля MVP", 20, UiKit.C_ACCENT, false))
-	iv.add_child(UiKit.label("Пролог: проснулся без класса → временный меч → бой → выбери одну карту → баг «Лучник» → бросить меч → дальше без оружия.", 14, UiKit.C_TEXT))
-	iv.add_child(UiKit.label("Теперь канон опирается на side-view подачу и видимые намерения, а не на скрытый паттерн по умолчанию.", 13, UiKit.C_MUTED))
+	iv.add_child(UiKit.label("Лунная дорога", 20, UiKit.C_ACCENT, false))
+	iv.add_child(UiKit.label("До башни всего несколько поворотов. По ночам даже старое пугало может показаться чудовищем.", 14, UiKit.C_TEXT))
 
 
 func _start_run() -> void:
 	session = GameSession.new()
 	session.state_changed.connect(_render_run)
 	_close_drawers()
-	opened_approach_inventory = false
 	session.start_new_run()
 	_render_run()
 
@@ -98,7 +99,6 @@ func _continue_run() -> void:
 	session = GameSession.new()
 	session.state_changed.connect(_render_run)
 	_close_drawers()
-	opened_approach_inventory = false
 	if not RunSave.load_into(session):
 		_start_run()
 		return
@@ -106,12 +106,12 @@ func _continue_run() -> void:
 
 
 func _render_run() -> void:
+	if not session.owner_view.is_empty():  # «взгляд хозяина» поверх всего, мир под ним продолжает жить
+		var ov: Dictionary = session.owner_view
+		session.owner_view = {}
+		var backdrop := str(ov.get("backdrop_path", RunStageScaffold.resolve_backdrop_path(session)))
+		OwnerView.show_over(self, backdrop, str(ov["enemy_id"]), str(ov["line"]), str(ov.get("caption", "")))
 	var mode := session.ui_mode
-	if mode == "approach" and not opened_approach_inventory:
-		inventory_drawer_open = true
-		opened_approach_inventory = true
-	elif mode != "approach":
-		opened_approach_inventory = false
 	if _is_world_mode(mode) and is_instance_valid(world_stage) and world_stage.is_inside_tree() and world_stage.can_reuse_world():
 		world_stage.sync_from_session()
 		if mode != "ending":
@@ -122,7 +122,7 @@ func _render_run() -> void:
 	match mode:
 		"pick_hero":
 			_render_stage_pick_hero()
-		"pick_role":
+		"pick_role", "pick_road_role":
 			_render_stage_pick_role()
 		"intro", "choose_one", "boom", "path", "path_transition", "approach", "loot", "explore", "combat", "combat_return_transition":
 			_render_stage_world()
@@ -130,6 +130,10 @@ func _render_run() -> void:
 			_render_stage_event()
 		"shop":
 			_render_stage_shop()
+		"forge":
+			var stage := FORGE_STAGE.new()
+			root_host.add_child(stage)
+			stage.configure(session)
 		"resolve":
 			_render_stage_resolve()
 		"ending":
@@ -200,6 +204,7 @@ func _render_stage_ending() -> void:
 func _render_shell() -> void:
 	_remove_shell()
 	var shell := RunHudShell.new()
+	shell.z_index = 300
 	root_host.add_child(shell)
 	shell.configure(
 		session,

@@ -14,8 +14,8 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Build 0.9"
-config/description="Narrative card roguelike: QA session in a broken RPG build."
+config/name="Меч и миска"
+config/description="Карточный поход сэра Мави по средневековому королевству."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
@@ -26,6 +26,7 @@ MetaSave="*res://scripts/autoload/MetaSave.gd"
 ContentDB="*res://scripts/autoload/ContentDB.gd"
 TagLexicon="*res://scripts/autoload/TagLexicon.gd"
 RunSave="*res://scripts/autoload/RunSave.gd"
+Sfx="*res://scripts/autoload/Sfx.gd"
 
 [display]
 
@@ -40,5 +41,8 @@ locale/fallback="ru"
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.08, 0.09, 0.12, 1)
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true

@@ -1,0 +1,6 @@
+{"name": "shutter", "says": "a phone camera shutter click, chk-chk", "space": "dry",
+ "built": "Щелчок затвора и через 80 мс второй, короче и тише — «чик-чик» камеры телефона.",
+ "layers": [
+  {"sound": "shutter/dslr", "gain": 0},
+  {"sound": "shutter/snap", "at": 0.08, "gain": -5}
+ ]}

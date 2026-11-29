@@ -1,0 +1,23 @@
+{
+  "comment": "Эффекты первой зоны: событие игры → эффект pixelfx (tools/pixelfx/src/fx/mavi/). Цвета опций — имена рамп из pixel-art/palette.py (RED, RED[2], OUT…). Сборка: node fx/tools/build_fx.mjs [имя…]. anchor: target_center — центр кадра на центр цели; hero_bottom — низ по центру на низ кадра Мави (PixelSheetSprite.place_bottom_center); floor — низ по центру на пол в точке удара; bell_mouth — точка pivot на левый край колокола.",
+  "effects": [
+    { "name": "claw", "id": "mavi/claw", "fps": 20, "anchor": "target_center",
+      "opts": { "palette": "PALE", "white": "WHITE", "spark": "COPPER", "out": "OUT" } },
+    { "name": "hurt", "id": "mavi/hurt", "fps": 20, "anchor": "hero_bottom",
+      "opts": { "palette": "RED", "hot": "COPPER", "white": "WHITE", "out": "OUT" } },
+    { "name": "laser", "id": "mavi/laser", "fps": 20, "anchor": "target_center",
+      "opts": { "palette": "RED", "white": "WHITE", "out": "OUT" } },
+    { "name": "doorbell", "id": "mavi/doorbell", "fps": 20, "anchor": "bell_mouth",
+      "opts": { "palette": "BRASS", "white": "WHITE", "out": "OUT" } },
+    { "name": "cucumber", "id": "mavi/cucumber", "fps": 20, "anchor": "floor",
+      "opts": { "palette": "PALE", "smoke": "GREY", "white": "WHITE", "leaf": "GREEN", "out": "OUT" } },
+    { "name": "robovac", "id": "mavi/robovac", "fps": 20, "anchor": "floor",
+      "opts": { "palette": "GREY", "pale": "PALE", "white": "WHITE", "spark": "COPPER", "out": "OUT" } },
+    { "name": "purr", "id": "mavi/purr", "fps": 15, "anchor": "hero_bottom",
+      "opts": { "palette": "RED", "note": "COPPER", "white": "WHITE", "out": "OUT" } },
+    { "name": "win", "id": "mavi/win", "fps": 20, "anchor": "target_center",
+      "opts": { "palette": "COPPER", "white": "WHITE", "out": "OUT" } },
+    { "name": "sleep", "id": "mavi/sleep", "fps": 10, "anchor": "hero_bottom",
+      "opts": { "palette": "PALE", "shade": "GREY", "white": "WHITE", "out": "OUT" } }
+  ]
+}

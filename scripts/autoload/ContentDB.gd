@@ -4,12 +4,12 @@ extends Node
 var cards: Dictionary = {}
 var signatures: Dictionary = {}
 var starters: Dictionary = {}
-var locations: Array = [] # legacy
 var zones: Array = []
 var zone_events: Dictionary = {}
 var path_labels: Dictionary = {}
 var final_boss: Dictionary = {}
 var enemies: Dictionary = {}
+var talismans: Dictionary = {}
 var shop_catalog: Array = []
 var endings: Array = []
 var narrator: Dictionary = {}
@@ -35,9 +35,9 @@ func _load_all() -> void:
 	var combat_root := _load_json("res://data/enemies.json")
 	enemies = _index_by_id(combat_root.get("enemies", []))
 	starters = _index_by_id(combat_root.get("starters", []))
+	talismans = _index_by_id(combat_root.get("talismans", []))
 	shop_catalog = ContentRules.enrich_shop_catalog(combat_root.get("shop_catalog", []))
 
-	locations = _load_json("res://data/locations.json").get("locations", [])
 	endings = _load_json("res://data/endings.json").get("endings", [])
 	narrator = _load_json("res://data/narrator.json")
 	prologue = _load_json("res://data/prologue.json")
@@ -106,7 +106,18 @@ func is_combat_card(id: String) -> bool:
 	return false
 
 func get_enemy(id: String) -> Dictionary:
-	return enemies.get(id, {})
+	if enemies.has(id):
+		return enemies[id]
+	if str(final_boss.get("id", "")) == id:
+		return final_boss
+	return {}
+
+
+func path_bounty(zone_id: String, path_kind: String) -> Dictionary:
+	for zone in zones:
+		if zone.get("id") == zone_id:
+			return zone.get("path_bounties", {}).get(path_kind, {})
+	return {}
 
 
 func enemy_intents_for(id: String) -> Array:
@@ -115,6 +126,16 @@ func enemy_intents_for(id: String) -> Array:
 
 func get_consumable(id: String) -> Dictionary:
 	return ContentRules.get_consumable(id)
+
+
+func get_talisman(id: String) -> Dictionary:
+	if talismans.has(id):
+		return talismans[id]
+	if id != "":
+		for item in shop_catalog:
+			if item.get("talisman_id") == id:
+				return item
+	return {}
 
 
 func get_zone_event(id: String) -> Dictionary:
@@ -204,7 +225,7 @@ func is_card_available_for_event(card_id: String, state) -> bool:
 	var card := get_card(card_id)
 	var ctype := str(card.get("type", ""))
 	if ctype == "role":
-		return false
+		return str(state.role_id) == ""
 	if str(state.role_id) == "lawyer" and card_id == "act_lawsuit":
 		return true
 	if str(state.role_id) == "bard" and card_id == "act_song":
@@ -303,6 +324,18 @@ func zone_asset_path(zone_id: String) -> String:
 	return ContentAssets.zone_asset_path(assets_manifest, zone_id)
 
 
+func enemy_truth_path(enemy_id: String) -> String:
+	return ContentAssets.enemy_truth_path(assets_manifest, enemy_id)
+
+
+func card_asset_path(key: String) -> String:
+	return ContentAssets.card_asset_path(assets_manifest, key)
+
+
+func zone_layers(zone_id: String) -> Array:
+	return ContentAssets.zone_layers(assets_manifest, zone_id)
+
+
 func path_asset_path(kind: String) -> String:
 	return ContentAssets.path_asset_path(assets_manifest, kind)
 
@@ -327,28 +360,12 @@ func hub_asset_path() -> String:
 	return ContentAssets.hub_asset_path(assets_manifest)
 
 
-func narrator_portrait_path() -> String:
-	return ContentAssets.narrator_portrait_path(assets_manifest)
-
-
 func hero_portrait_path() -> String:
 	return ContentAssets.hero_portrait_path(assets_manifest)
 
 
-func hero_runner_path() -> String:
-	return ContentAssets.hero_runner_path(assets_manifest)
-
-
-func hero_idle_path() -> String:
-	return ContentAssets.hero_idle_path(assets_manifest)
-
-
-func hero_combat_path() -> String:
-	return ContentAssets.hero_combat_path(assets_manifest)
-
-
-func hero_run_paths() -> Array[String]:
-	return ContentAssets.hero_run_paths(assets_manifest)
+func hero_sheet_path() -> String:
+	return ContentAssets.hero_sheet_path(assets_manifest)
 
 
 func prologue_lines(step: String) -> Array:

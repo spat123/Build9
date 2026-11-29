@@ -24,6 +24,7 @@ static func build(root_host: Control, session, title: String, subtitle: String, 
 	var hero: Control = null
 	if show_hero:
 		hero = SceneStageBuilder.add_hero_foreground(stage, hero_pos, hero_scale)
+		hero.z_index = 0  # в сценах (лавка, событие, итог) панели — поверх героя
 	var header: PanelContainer = SceneStageBuilder.add_header(stage, title, subtitle)
 	var actor: Control = null
 	if show_actor:

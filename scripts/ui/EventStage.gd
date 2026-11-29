@@ -37,7 +37,7 @@ func _build() -> void:
 	)
 	var stage: Control = built["stage"]
 
-	var status := RunStageScaffold.add_status_strip(stage, "EVENT LIVE  |  сцена остается в кадре, выборы наезжают поверх")
+	var status := RunStageScaffold.add_status_strip(stage, "СОБЫТИЕ  |  выбери карту — мир подстроится")
 	RunStageScaffold.animate_node_in(status, Vector2(0, 10), 0.04, 0.22)
 
 	var overlay := RunStageScaffold.add_dialog_overlay(
@@ -47,8 +47,6 @@ func _build() -> void:
 		{
 			"position": Vector2(352, 220),
 			"size": Vector2(870, 392),
-			"portrait_path": _portrait_path(),
-			"portrait_caption": "контакт",
 			"border": UiKit.C_ACCENT
 		}
 	)
@@ -61,10 +59,16 @@ func _build() -> void:
 	content.add_child(stake)
 	stake.add_child(UiKit.label(session.stake_line, 12, UiKit.C_MUTED))
 
+	var offer_scroll := ScrollContainer.new()
+	offer_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	offer_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	offer_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(offer_scroll)
+
 	var offer_column := VBoxContainer.new()
-	offer_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	offer_column.add_theme_constant_override("separation", 10)
-	content.add_child(offer_column)
+	offer_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	offer_column.add_theme_constant_override("separation", 8)
+	offer_scroll.add_child(offer_column)
 
 	for cid in session.offer:
 		var offer_id := str(cid)
@@ -74,14 +78,7 @@ func _build() -> void:
 			func() -> void:
 				session.play_offer_now(offer_id),
 			428.0,
-			false
+			false,
+			64.0
 		)
 		offer_column.add_child(bubble)
-
-
-func _portrait_path() -> String:
-	var event_id := str(session.current_event.get("id", ""))
-	var event_path := ContentDB.event_asset_path(event_id)
-	if event_path != "":
-		return event_path
-	return ContentDB.narrator_portrait_path()

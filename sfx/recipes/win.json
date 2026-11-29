@@ -1,0 +1,8 @@
+{"name": "win", "says": "a short kind ding, a soft major chord, no fanfare", "space": "room",
+ "built": "Три чистые ноты мажорного трезвучия почти вместе, быстрой лесенкой вверх, и тихий высокий звон сверху.",
+ "layers": [
+  {"sound": "notify/single", "pitch": 0, "at": 0.0, "gain": -2, "cut": [0, 0.9], "fade_out": 0.4},
+  {"sound": "notify/single", "pitch": 4, "at": 0.06, "gain": -3, "cut": [0, 0.84], "fade_out": 0.4},
+  {"sound": "notify/single", "pitch": 7, "at": 0.12, "gain": -4, "cut": [0, 0.78], "fade_out": 0.4},
+  {"sound": "coin/soft", "pitch": 12, "at": 0.12, "gain": -14, "cut": [0, 0.5], "fade_out": 0.3}
+ ]}

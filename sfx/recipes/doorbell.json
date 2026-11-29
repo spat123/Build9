@@ -1,0 +1,8 @@
+{"name": "doorbell", "says": "a crude loud doorbell, ding dong", "space": "room",
+ "built": "Два удара FM-колокола вниз на большую терцию — «динь» и «дон», к каждому жёсткий металлический стук, чтобы вышло грубовато, и чуть комнаты.",
+ "layers": [
+  {"sound": "note/fm_bell", "pitch": 4, "at": 0.0, "gain": 0, "cut": [0, 0.6], "fade_out": 0.25},
+  {"sound": "hit/metal", "pitch": 4, "at": 0.0, "gain": -16, "cut": [0, 0.2], "fade_out": 0.1},
+  {"sound": "note/fm_bell", "pitch": 0, "at": 0.34, "gain": 0, "cut": [0, 0.8], "fade_out": 0.4},
+  {"sound": "hit/metal", "pitch": 0, "at": 0.34, "gain": -16, "cut": [0, 0.2], "fade_out": 0.1}
+ ]}

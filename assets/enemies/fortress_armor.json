@@ -1,0 +1,158 @@
+{
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 320
+    },
+    {
+      "frame": {
+        "x": 98,
+        "y": 0,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 180
+    },
+    {
+      "frame": {
+        "x": 196,
+        "y": 0,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 300
+    },
+    {
+      "frame": {
+        "x": 294,
+        "y": 0,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 200
+    },
+    {
+      "frame": {
+        "x": 392,
+        "y": 0,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 150
+    },
+    {
+      "frame": {
+        "x": 490,
+        "y": 0,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 80
+    },
+    {
+      "frame": {
+        "x": 588,
+        "y": 0,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 130
+    },
+    {
+      "frame": {
+        "x": 686,
+        "y": 0,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 90
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 82,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 120
+    },
+    {
+      "frame": {
+        "x": 98,
+        "y": 82,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 220
+    },
+    {
+      "frame": {
+        "x": 196,
+        "y": 82,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 100
+    },
+    {
+      "frame": {
+        "x": 294,
+        "y": 82,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 80
+    },
+    {
+      "frame": {
+        "x": 392,
+        "y": 82,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 100
+    },
+    {
+      "frame": {
+        "x": 490,
+        "y": 82,
+        "w": 98,
+        "h": 82
+      },
+      "duration": 100
+    }
+  ],
+  "meta": {
+    "frameTags": [
+      {
+        "name": "idle",
+        "from": 0,
+        "to": 3,
+        "direction": "forward"
+      },
+      {
+        "name": "attack",
+        "from": 4,
+        "to": 7,
+        "direction": "forward"
+      },
+      {
+        "name": "guard",
+        "from": 8,
+        "to": 10,
+        "direction": "forward"
+      },
+      {
+        "name": "hurt",
+        "from": 11,
+        "to": 13,
+        "direction": "forward"
+      }
+    ]
+  }
+}

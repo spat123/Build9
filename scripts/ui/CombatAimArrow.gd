@@ -4,9 +4,11 @@ extends Control
 
 var from_global: Vector2 = Vector2.ZERO
 var enemy_rect: Rect2 = Rect2()
+var secondary_rect: Rect2 = Rect2()
 var on_confirm: Callable
 var on_cancel: Callable
-var hovering_enemy: bool = false
+var on_secondary_confirm: Callable
+var hovered_target: Rect2 = Rect2()
 var active: bool = false
 var armed: bool = false
 var hint_label: Label
@@ -22,11 +24,14 @@ func _ready() -> void:
 	set_process_input(false)
 
 
-func begin_aim(from: Vector2, p_enemy_rect: Rect2, p_on_confirm: Callable, p_on_cancel: Callable) -> void:
+func begin_aim(from: Vector2, p_enemy_rect: Rect2, p_on_confirm: Callable, p_on_cancel: Callable, p_secondary_rect: Rect2 = Rect2(), p_on_secondary_confirm: Callable = Callable(), target_hint: String = "") -> void:
 	from_global = from
 	enemy_rect = p_enemy_rect.grow(36.0)
+	secondary_rect = p_secondary_rect
 	on_confirm = p_on_confirm
 	on_cancel = p_on_cancel
+	on_secondary_confirm = p_on_secondary_confirm
+	hovered_target = Rect2()
 	active = true
 	armed = false
 	_fill_parent()
@@ -42,12 +47,13 @@ func begin_aim(from: Vector2, p_enemy_rect: Rect2, p_on_confirm: Callable, p_on_
 		move_child(dim, 0)
 	dim.visible = true
 	if hint_label == null:
-		hint_label = UiKit.label("Укажи врага стрелкой. ЛКМ — удар. ПКМ — отмена.", 14, UiKit.C_ACCENT, false)
+		hint_label = UiKit.label("", 14, UiKit.C_ACCENT, false)
 		hint_label.position = Vector2(320, 24)
 		hint_label.size = Vector2(640, 28)
 		hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(hint_label)
+	hint_label.text = target_hint if not target_hint.is_empty() else "Укажи чудовище стрелкой. ЛКМ — удар. ПКМ — отмена."
 	hint_label.visible = true
 	set_process_input(true)
 	queue_redraw()
@@ -68,8 +74,6 @@ func stop_aim() -> void:
 
 func _fill_parent() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	if get_parent() is Control:
-		size = (get_parent() as Control).size
 
 
 func _process(_delta: float) -> void:
@@ -79,7 +83,12 @@ func _process(_delta: float) -> void:
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 			armed = true
 	var mouse_pos: Vector2 = get_global_mouse_position()
-	hovering_enemy = enemy_rect.has_point(mouse_pos)
+	if secondary_rect.has_point(mouse_pos):
+		hovered_target = secondary_rect
+	elif enemy_rect.has_point(mouse_pos):
+		hovered_target = enemy_rect
+	else:
+		hovered_target = Rect2()
 	queue_redraw()
 
 
@@ -94,8 +103,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if mouse_event.button_index == MOUSE_BUTTON_LEFT:
-		if hovering_enemy:
-			_confirm()
+		var click := get_canvas_transform().affine_inverse() * mouse_event.position
+		if secondary_rect.has_point(click):
+			_confirm(on_secondary_confirm)
+		elif enemy_rect.has_point(click):
+			_confirm(on_confirm)
 		else:
 			_cancel()
 		get_viewport().set_input_as_handled()
@@ -106,9 +118,9 @@ func _draw() -> void:
 		return
 	var origin: Vector2 = make_canvas_position_local(from_global)
 	var tip: Vector2 = make_canvas_position_local(get_global_mouse_position())
-	if hovering_enemy:
-		tip = make_canvas_position_local(enemy_rect.get_center())
-	var color := UiKit.C_ACCENT if hovering_enemy else UiKit.C_BAD
+	if hovered_target.has_area():
+		tip = make_canvas_position_local(hovered_target.get_center())
+	var color := UiKit.C_ACCENT if hovered_target.has_area() else UiKit.C_BAD
 	draw_line(origin, tip, color, 5.0, true)
 	var direction: Vector2 = tip - origin
 	if direction.length() < 8.0:
@@ -117,14 +129,14 @@ func _draw() -> void:
 	var left_wing: Vector2 = nose.rotated(2.5) * 18.0
 	var right_wing: Vector2 = nose.rotated(-2.5) * 18.0
 	draw_colored_polygon(PackedVector2Array([tip, tip - left_wing, tip - right_wing]), color)
-	if hovering_enemy:
-		draw_rect(Rect2(make_canvas_position_local(enemy_rect.position), enemy_rect.size), Color(color.r, color.g, color.b, 0.22), false, 3.0)
+	if hovered_target.has_area():
+		draw_rect(Rect2(make_canvas_position_local(hovered_target.position), hovered_target.size), Color(color.r, color.g, color.b, 0.22), false, 3.0)
 
 
-func _confirm() -> void:
+func _confirm(action: Callable) -> void:
 	stop_aim()
-	if on_confirm.is_valid():
-		on_confirm.call()
+	if action.is_valid():
+		action.call()
 
 
 func _cancel() -> void:

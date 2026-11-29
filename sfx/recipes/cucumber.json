@@ -1,0 +1,6 @@
+{"name": "cucumber", "says": "a dull wet thud, something soft slapping onto the floor", "space": "dry",
+ "built": "Глухой удар ниже обычного и короткий мокрый шаг по грязи поверх — «шлёп».",
+ "layers": [
+  {"sound": "hurt/thud", "pitch": -3, "gain": 0, "cut": [0, 0.35], "fade_out": 0.12},
+  {"sound": "step/mud", "pitch": 2, "at": 0.0, "gain": -5, "cut": [0, 0.28], "fade_out": 0.1}
+ ]}

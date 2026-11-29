@@ -28,6 +28,8 @@ func save_run(session) -> void:
 		"scene_pressure": session.scene_pressure,
 		"offer": _strings(session.offer),
 		"loot_offer": _strings(session.loot_offer),
+		"loot_pin_id": session.loot_pin_id,
+		"loot_rerolled": session.loot_rerolled,
 		"path_options": _strings(session.path_options),
 		"role_choices": _strings(session.role_choices),
 		"loot_after_combat": session.loot_after_combat,
@@ -38,6 +40,7 @@ func save_run(session) -> void:
 		"pending_room_kind": session.pending_room_kind,
 		"pending_room_elite": session.pending_room_elite,
 		"pending_enemy": session.pending_enemy,
+		"pending_ready_card": session.pending_ready_card,
 		"pending_transition_backdrop_path": session.pending_transition_backdrop_path,
 		"pending_transition_title": session.pending_transition_title,
 		"pending_transition_subtitle": session.pending_transition_subtitle,
@@ -70,6 +73,8 @@ func load_into(session) -> bool:
 	session.scene_pressure = int(data.get("scene_pressure", 0))
 	session.offer = _strings(data.get("offer", []))
 	session.loot_offer = _strings(data.get("loot_offer", []))
+	session.loot_pin_id = str(data.get("loot_pin_id", ""))
+	session.loot_rerolled = bool(data.get("loot_rerolled", false))
 	session.path_options = _strings(data.get("path_options", []))
 	session.role_choices = _strings(data.get("role_choices", []))
 	session.loot_after_combat = bool(data.get("loot_after_combat", true))
@@ -82,6 +87,7 @@ func load_into(session) -> bool:
 	session.pending_room_kind = str(data.get("pending_room_kind", ""))
 	session.pending_room_elite = bool(data.get("pending_room_elite", false))
 	session.pending_enemy = data.get("pending_enemy", {})
+	session.pending_ready_card = str(data.get("pending_ready_card", ""))
 	session.pending_transition_backdrop_path = str(data.get("pending_transition_backdrop_path", ""))
 	session.pending_transition_title = str(data.get("pending_transition_title", ""))
 	session.pending_transition_subtitle = str(data.get("pending_transition_subtitle", ""))

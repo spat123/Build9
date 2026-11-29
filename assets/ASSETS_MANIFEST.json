@@ -1,112 +1,110 @@
 {
   "version": 3,
-  "updated": "2026-08-13",
+  "updated": "2026-11-26",
   "cards": {
-    "card_back": "cards/card_back.png",
-    "frame_action": "cards/card_frame_action.png",
-    "frame_glitch": "cards/card_frame_glitch.png",
-    "frame_patch": "cards/card_frame_patch.png",
-    "frame_role": "cards/card_frame_role.png",
-    "frame_hero": "cards/card_frame_hero.png",
-    "frame_consequence": "cards/card_frame_consequence.png"
-  },
-  "tags": {
-    "law": "ui/tag_law.png",
-    "chaos": "ui/tag_chaos.png",
-    "speed": "ui/tag_speed.png",
-    "charm": "ui/tag_charm.png",
-    "bug": "ui/tag_bug.png",
-    "faith": "ui/tag_faith.png",
-    "violence": "ui/tag_violence.png",
-    "meta": "ui/tag_meta.png"
+    "card_back": "ui/px/card_back.png",
+    "frame_action": "ui/px/card_frame_action.png",
+    "frame_glitch": "ui/px/card_frame_glitch.png",
+    "frame_patch": "ui/px/card_frame_patch.png",
+    "frame_role": "ui/px/card_frame_role.png",
+    "frame_hero": "ui/px/card_frame_hero.png",
+    "frame_consequence": "ui/px/card_frame_consequence.png",
+    "frame_back": "ui/px/card_frame_back.png",
+    "back_emblem": "ui/px/card_back_emblem.png"
   },
   "intent": {
-    "hidden": "ui/intent_hidden.png",
-    "revealed": "ui/intent_revealed.png",
-    "prepare": "ui/intent_prepare.png"
-  },
-  "resources": {
-    "stability": "ui/res_stability.png",
-    "focus": "ui/res_focus.png",
-    "gold": "ui/res_gold.png",
-    "ticket": "ui/res_ticket.png"
+    "revealed": "ui/px/intent_revealed.png",
+    "prepare": "ui/px/intent_prepare.png"
   },
   "consumables": {
-    "heal": "ui/consumable_heal.png",
-    "bomb": "ui/consumable_bomb.png",
-    "scanner": "ui/consumable_scanner.png"
+    "heal": "ui/px/consumable_heal.png",
+    "bomb": "ui/px/consumable_bomb.png",
+    "scanner": "ui/px/consumable_scanner.png"
   },
   "path": {
-    "combat": "ui/path_combat.png",
-    "event": "ui/path_event.png",
-    "shop": "ui/path_shop.png",
-    "quest": "ui/path_quest.png",
-    "elite": "ui/path_elite.png"
+    "combat": "ui/px/path_combat.png",
+    "event": "ui/px/path_event.png",
+    "shop": "ui/px/path_shop.png",
+    "quest": "ui/px/path_quest.png",
+    "elite": "ui/px/path_elite.png"
   },
-  "badges": {
-    "elite": "ui/badge_elite.png",
-    "boss": "ui/badge_boss.png"
-  },
-  "ui_system": {
-    "warning_stack_overflow": "ui/warning_stack_overflow.png",
-    "icons_resources_sheet": "ui/icons_resources.png",
-    "icons_consumables_sheet": "ui/icons_consumables.png",
-    "event_panel_mockup": "ui/ui_event_panel_mockup.png"
-  },
-  "events": {
-    "v_gate": "events/event_v_gate.png",
-    "v_elder": "events/event_v_elder.png",
-    "v_quest": "events/event_v_quest.png",
-    "c_board": "events/event_c_board.png",
-    "c_smith": "events/event_c_smith.png",
-    "c_church": "events/event_c_church.png",
-    "d_trap": "events/event_d_trap.png",
-    "d_mage": "events/event_d_mage.png",
-    "d_camp": "events/event_d_camp.png",
-    "d_gate": "events/event_d_gate.png"
-  },
-  "professions": {
-    "lawyer": "professions/profession_lawyer.png",
-    "pyromancer": "professions/profession_pyromancer.png",
-    "qa_engineer": "professions/profession_qa_engineer.png"
-  },
+  "events": {},
   "enemies": {
-    "rat_swarm": "enemies/enemy_rat_swarm.png",
-    "tutorial_troll": "enemies/enemy_tutorial_troll.png",
-    "glitch_wolf": "enemies/enemy_glitch_wolf.png",
-    "quest_guard": "enemies/enemy_quest_guard.png",
-    "dupe_beggar": "enemies/enemy_dupe_beggar.png",
-    "balance_mage_apprentice": "enemies/enemy_balance_mage_apprentice.png",
-    "hitbox_slime": "enemies/enemy_hitbox_slime.png",
-    "null_knight": "enemies/enemy_null_knight.png",
-    "navmesh_ghost": "enemies/enemy_navmesh_ghost.png",
-    "elite_duplicate": "enemies/enemy_elite_duplicate.png",
-    "elite_questgiver": "enemies/enemy_elite_questgiver.png",
-    "elite_compiler": "enemies/enemy_elite_compiler.png",
-    "dragon": "enemies/boss_dragon_09.png"
+    "dragon": "enemies/belfry_dragon.png",
+    "moonroad_scarecrow": "enemies/moonroad_scarecrow.png",
+    "moonroad_warden": "enemies/moonroad_warden.png",
+    "fortress_armor": "enemies/fortress_armor.png",
+    "fortress_warden": "enemies/fortress_warden.png",
+    "belfry_bell": "enemies/belfry_bell.png",
+    "belfry_chime": "enemies/belfry_chime.png",
+    "cucumber": "enemies/cucumber_sheet.png",
+    "laser_dot": "enemies/laser_dot_sheet.png",
+    "doorbell": "enemies/doorbell_sheet.png",
+    "robo_vacuum": "enemies/robo_vacuum_sheet.png"
   },
   "portraits": {
-    "narrator": "portraits/portrait_narrator.png",
-    "hero_npc": "portraits/portrait_hero_npc.png"
+    "hero_npc": "portraits/mavi_knight.png"
   },
   "heroes": {
-    "runner": "heroes/hero_runner.png",
-    "idle_front": "heroes/hero_idle_front.png",
-    "combat": "heroes/hero_combat.png",
-    "run_1": "heroes/hero_run_1.png",
-    "run_2": "heroes/hero_run_2.png",
-    "run_3": "heroes/hero_run_3.png",
-    "run_4": "heroes/hero_run_4.png"
+    "sheet": "heroes/mavi_knight.png"
   },
   "zones": {
-    "village": "zones/zone_village_bg.png",
-    "city": "zones/zone_city_bg.png",
-    "dungeon": "zones/zone_dungeon_bg.png"
+    "moonroad": "zones/moonroad.png",
+    "village": "zones/livingroom.png",
+    "city": "zones/fortress.png",
+    "dungeon": "zones/belfry.png"
   },
   "hub": {
-    "bug_tavern": "hub/hub_bug_tavern.png"
+    "bug_tavern": "zones/moonroad.png"
   },
   "branding": {
-    "logo": "logo_build_09.png"
+    "logo": "ui/px/logo.png"
+  },
+  "enemy_truth": {
+    "dragon": "enemies/belfry_dragon_truth.png",
+    "belfry_chime": "enemies/belfry_chime_truth.png",
+    "moonroad_scarecrow": "enemies/moonroad_scarecrow_truth.png",
+    "moonroad_warden": "enemies/moonroad_scarecrow_truth.png",
+    "cucumber": "enemies/cucumber_truth.png",
+    "laser_dot": "enemies/laser_dot_truth.png",
+    "doorbell": "enemies/doorbell_truth.png",
+    "robo_vacuum": "enemies/robo_vacuum_truth.png"
+  },
+  "zone_layers": {
+    "moonroad": [
+      { "path": "zones/moonroad_far.png", "speed": 0.05 },
+      { "path": "zones/moonroad_wood.png", "speed": 0.23 },
+      { "path": "zones/moonroad_field.png", "speed": 0.62 },
+      { "path": "zones/moonroad_road.png", "speed": 1.0 },
+      { "path": "zones/moonroad_near.png", "speed": 2.35, "z": 250 }
+    ],
+    "city": [
+      { "path": "zones/fortress_far.png", "speed": 0.06 },
+      { "path": "zones/fortress_aqueduct.png", "speed": 0.24 },
+      { "path": "zones/fortress_wall.png", "speed": 0.66 },
+      { "path": "zones/fortress_floor.png", "speed": 1.0 },
+      { "path": "zones/fortress_near.png", "speed": 2.20, "z": 250 }
+    ],
+    "dungeon": [
+      { "path": "zones/belfry_far.png", "speed": 0.06 },
+      { "path": "zones/belfry_rail.png", "speed": 0.25 },
+      { "path": "zones/belfry_arcade.png", "speed": 0.67 },
+      { "path": "zones/belfry_floor.png", "speed": 1.0 },
+      { "path": "zones/belfry_near.png", "speed": 2.24, "z": 250 }
+    ],
+    "village": [
+      {
+        "path": "zones/livingroom_far.png",
+        "speed": 0.2
+      },
+      {
+        "path": "zones/livingroom_mid.png",
+        "speed": 0.5
+      },
+      {
+        "path": "zones/livingroom_floor.png",
+        "speed": 1.0
+      }
+    ]
   }
 }

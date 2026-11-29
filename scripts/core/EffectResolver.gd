@@ -20,12 +20,12 @@ static func focus_delta(card: Dictionary) -> int:
 	return 0
 
 
-static func preview_line(card: Dictionary, full: bool = true, bonus_dmg: int = 0) -> String:
+static func preview_line(card: Dictionary, full: bool = true, bonus_dmg: int = 0, show_cost: bool = true) -> String:
 	if not full:
 		return "последствия скрыты"
 	var bits: PackedStringArray = []
-	var cost := int(card.get("cost", 1))
-	bits.append("ОД %d" % cost)
+	if show_cost:
+		bits.append("%s: %d" % [TagLexicon.AP_NAME, int(card.get("cost", 1))])
 	var dmg := int(card.get("damage", 0)) + bonus_dmg
 	if dmg > 0:
 		bits.append("⚔ %d" % dmg)
@@ -40,21 +40,19 @@ static func preview_line(card: Dictionary, full: bool = true, bonus_dmg: int = 0
 		bits.append(TagLexicon.format_focus(foc))
 	var ap := int(card.get("ap_delta", 0))
 	if ap != 0:
-		bits.append("ОД %+d" % ap)
+		bits.append("%s %+d" % [TagLexicon.AP_NAME, ap])
 	var draw := int(card.get("draw", 0))
 	if draw > 0:
 		bits.append("добор %d" % draw)
 	if bool(card.get("reveal_intent", false)):
-		bits.append("скан")
+		bits.append("чутьё")
 	if str(card.get("create_item", "")) != "":
 		var item := ContentDB.get_consumable(str(card.get("create_item", "")))
 		bits.append("предмет: %s" % str(item.get("name", "?")))
 	if bool(card.get("exhaust_battle", false)):
 		bits.append("сгорает в бою")
 	if bool(card.get("exhaust_run", false)):
-		bits.append("сгорает в забеге")
-	if bits.is_empty():
-		bits.append("без цены")
+		bits.append("сгорает в походе")
 	return " · ".join(bits)
 
 
@@ -69,7 +67,7 @@ static func preview_story(card: Dictionary, full: bool = true) -> String:
 	return resolve
 
 
-static func apply(card: Dictionary, state: RunState, combat: CombatState = null) -> String:
+static func apply(card: Dictionary, state: RunState, combat: CombatState = null, write_meta: bool = true) -> String:
 	var bits: PackedStringArray = []
 	for eff in card.get("effects", []):
 		if typeof(eff) != TYPE_DICTIONARY:
@@ -83,22 +81,27 @@ static func apply(card: Dictionary, state: RunState, combat: CombatState = null)
 			"role":
 				var role := str(eff.get("id", ""))
 				state.role_id = role
+				if str(card.get("id", "")) != "":
+					state.role_card_id = str(card.get("id", ""))
 				state.set_run_flag("role_%s" % role, true)
-				bits.append("%s Роль: %s" % [TagLexicon.ROLE_ICON, role])
+				state.set_run_flag("has_role", true)
+				bits.append("%s Повадка: %s" % [TagLexicon.ROLE_ICON, TagLexicon.role_name(role)])
 			"flag":
-				MetaSave.set_flag(str(eff.get("id", "")), true)
+				if write_meta:
+					MetaSave.set_flag(str(eff.get("id", "")), true)
 				state.set_run_flag(str(eff.get("id", "")), true)
 			"meta_flag":
-				MetaSave.set_flag(str(eff.get("id", "")), true)
+				if write_meta:
+					MetaSave.set_flag(str(eff.get("id", "")), true)
 				state.set_run_flag(str(eff.get("id", "")), true)
 			"currency":
 				var c := int(eff.get("n", 1))
 				state.currency_earned += c
-				bits.append("%s Тикет %+d" % [TagLexicon.TICKET_ICON, c])
+				bits.append("%s Сокровища %+d" % [TagLexicon.TICKET_ICON, c])
 			"gold":
 				var g := int(eff.get("n", 1))
 				state.add_gold(g)
-				bits.append("🪙 Золото %+d" % g)
+				bits.append("%s Хрустики %+d" % [TagLexicon.GOLD_ICON, g])
 			_:
 				pass
 
@@ -120,7 +123,7 @@ static func apply(card: Dictionary, state: RunState, combat: CombatState = null)
 	var ap_delta := int(card.get("ap_delta", 0))
 	if ap_delta != 0:
 		state.add_action_points(ap_delta)
-		bits.append("ОД %+d -> %d" % [ap_delta, state.action_points])
+		bits.append("%s %+d -> %d" % [TagLexicon.AP_NAME, ap_delta, state.action_points])
 
 	var draw := int(card.get("draw", 0))
 	for _i in range(draw):
@@ -131,7 +134,7 @@ static func apply(card: Dictionary, state: RunState, combat: CombatState = null)
 	var hero_boost := int(card.get("hero_boost", 0))
 	if hero_boost > 0:
 		state.hero_bonus_damage += hero_boost
-		bits.append("Герой %+d к урону" % hero_boost)
+		bits.append("Мави %+d к урону" % hero_boost)
 
 	var created_item := str(card.get("create_item", ""))
 	if created_item != "":
@@ -139,39 +142,68 @@ static func apply(card: Dictionary, state: RunState, combat: CombatState = null)
 			var item := ContentDB.get_consumable(created_item)
 			bits.append("Предмет: %s" % str(item.get("name", created_item)))
 		else:
-			bits.append("Inventory_Overflow_Exception")
+			bits.append("Заначка полна")
 
 	if bool(card.get("strip_weapon", false)):
 		state.strip_weapon()
 		state.enemy_strikes_first = true
-		bits.append("Оружие: null. Initiative сломана.")
+		bits.append("Меча больше нет. Теперь враги бьют первыми.")
 
 	var bug_delta := int(card.get("bug_delta", 0))
 	if bug_delta > 0:
 		state.bug_pressure += bug_delta
 		state.add_tag("bug", bug_delta)
-		bits.append("Хаос %+d" % bug_delta)
+		bits.append("Шкода %+d" % bug_delta)
 
 	if combat != null:
-		var damage: int = state.card_damage(str(card.get("id", "")))
+		var card_id := str(card.get("id", ""))
+		var damage: int = state.card_damage(card_id)
+		var spur_bonus := state.silver_spur_bonus(card_id)
+		if spur_bonus > 0:
+			state.set_combat_flag(RunState.SILVER_SPUR_TURN, -1)
+			bits.append("Серебряная шпора · урон %+d" % spur_bonus)
+		if card_id == "moon_claw" and state.has_combat_flag(RunState.COUNTER_READY):
+			state.set_combat_flag(RunState.COUNTER_READY, false)
+			bits.append("Контрудар +%d" % RunState.COUNTER_DAMAGE)
 		if damage > 0:
 			var dealt: int = int(combat.take_damage(damage))
+			if state.card_hits(card_id) == 2:
+				state.set_combat_flag(RunState.COUNTER_RING_TURN, -1)
+				if not combat.is_defeated():
+					dealt += combat.take_damage(damage)
+					bits.append("Кольцо контрудара · второй удар")
 			if dealt > 0:
 				bits.append("⚔ Урон %d -> враг %d/%d" % [dealt, combat.enemy_hp, combat.enemy_max_hp])
 			else:
 				bits.append("⚔ Урон ушел в броню")
+		if bool(card.get("counter_guard", false)):
+			state.set_turn_flag(RunState.COUNTER_GUARD)
+		var carry_limit := int(card.get(RunState.BLOCK_ON_PREPARE, 0))
+		if carry_limit > 0 and combat.is_preparing():
+			state.set_turn_flag(RunState.BLOCK_ON_PREPARE, carry_limit)
+			bits.append("На следующий ход до %d блока" % carry_limit)
+		if not combat.is_defeated() and combat.interrupt_preparation(card_id):
+			state.set_combat_flag(RunState.INTERRUPTED_PREPARATION)
+			bits.append("Замах сбит. Следующий удар %d" % combat.prepared_attack_damage())
+		if card_id == "moon_leap" and not combat.is_defeated() and state.can_prime_silver_spur():
+			state.set_combat_flag(RunState.SILVER_SPUR_TURN, state.combat_turn_index + 1)
+			bits.append("Шпора · «Выпад» %+d урона на следующем ходу" % RunState.SILVER_SPUR_DAMAGE)
 		if bool(card.get("reveal_intent", false)):
-			combat.reveal_intent()
-			bits.append("Телеметрия уточнена")
+			var first_reveal := combat.reveal_intent()
+			bits.append("Чутьё: замысел ясен")
+			if first_reveal:
+				var bonus := RunRoleLogic.draw_on_reveal(state)
+				if not bonus.is_empty():
+					bits.append(bonus)
 		_apply_role_combat_passives(card, state, bits)
 
 	var result_text := str(card.get("resolve", ""))
 	if result_text == "":
-		result_text = "KNOWN ISSUE: эффект без текста."
+		result_text = "Мави делает вид, что так и задумано."
 	if bits.size() > 0:
 		result_text += "\n\n[изменения] " + " · ".join(bits)
 	if state.is_crashed():
-		result_text += "\n\n⚠ СТАБИЛЬНОСТЬ 0 — билд падает."
+		result_text += "\n\n⚠ БОДРОСТЬ 0 — Мави засыпает."
 	return result_text
 
 
@@ -180,19 +212,19 @@ static func _apply_role_combat_passives(card: Dictionary, state: RunState, bits:
 		"lawyer":
 			if bool(card.get("reveal_intent", false)):
 				state.gain_block(1)
-				bits.append("Юрист: 🛡 +1 -> %d" % state.block)
+				bits.append("%s: 🛡 +1 -> %d" % [TagLexicon.role_name("lawyer"), state.block])
 		"bard":
 			if not state.has_turn_flag("bard_encore") and _is_support_card(card):
 				state.set_turn_flag("bard_encore", true)
 				state.add_action_points(1)
-				bits.append("Бард: ОД +1 -> %d" % state.action_points)
+				bits.append("%s: %s +1 -> %d" % [TagLexicon.role_name("bard"), TagLexicon.AP_NAME, state.action_points])
 		"speedrunner":
 			if not state.has_turn_flag("speedrunner_chain") and int(card.get("cost", 1)) == 0:
 				state.set_turn_flag("speedrunner_chain", true)
 				if state.draw_card():
-					bits.append("Спидраннер: добор 1")
+					bits.append("%s: добор 1" % TagLexicon.role_name("speedrunner"))
 				else:
-					bits.append("Спидраннер: добор не сработал")
+					bits.append("%s: добор не сработал" % TagLexicon.role_name("speedrunner"))
 		_:
 			pass
 

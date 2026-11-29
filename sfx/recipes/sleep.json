@@ -1,0 +1,5 @@
+{"name": "sleep", "says": "a small soft snore", "space": "dry",
+ "built": "Один вдох храпа человека на малую терцию выше и без верхов — маленький и тихий, как у кота.",
+ "layers": [
+  {"sound": "snore/person", "cut": [0.05, 1.3], "pitch": 3, "lowpass": 2200, "fade_in": 0.1, "fade_out": 0.4, "gain": 0}
+ ]}

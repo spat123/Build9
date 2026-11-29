@@ -1,0 +1,5 @@
+{"name": "purr", "says": "a cat purring softly, a low warm rumble", "space": "dry",
+ "built": "Мурчание кошки вплотную — два выдоха подряд, чуть меньше полутора секунд, мягко входит и уходит.",
+ "layers": [
+  {"sound": "cat/purr", "cut": [0.02, 1.47], "fade_in": 0.06, "fade_out": 0.45, "gain": 0, "lowpass": 2500}
+ ]}

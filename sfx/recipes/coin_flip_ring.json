@@ -1,0 +1,5 @@
+{"name": "coin_flip_ring", "says": "a coin flicked and ringing", "space": "dry",
+ "layers": [
+  {"sound": "coin/flip", "pitch": 0.0, "gain": 0.0},
+  {"sound": "note/coin", "pitch": 5.0, "at": 0.04, "gain": -6.0}
+ ]}

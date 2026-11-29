@@ -49,150 +49,123 @@ func _build() -> void:
 	if session == null or session.state == null:
 		return
 
-	_build_top_hud()
+	var combat := session.ui_mode == "combat"
+	_build_vitals(combat)
+	if combat:
+		_build_piles()
+	elif session.ui_mode != "pick_road_role":
+		_build_location()
 	_build_side_buttons()
-	_build_corner_piles()
 	_build_veil()
 	_build_inventory_drawer()
 	_build_map_drawer()
 
 
-func _build_top_hud() -> void:
-	var progress := PanelContainer.new()
-	progress.position = Vector2(18, 12)
-	progress.size = Vector2(170, 52)
-	UiKit.style_panel(progress, Color(0.08, 0.10, 0.15, 0.92), UiKit.C_LINE)
-	add_child(progress)
-	var pbox := VBoxContainer.new()
-	pbox.add_theme_constant_override("separation", 2)
-	progress.add_child(pbox)
-	pbox.add_child(UiKit.label("СЕССИЯ", 11, UiKit.C_MUTED, false))
-	pbox.add_child(UiKit.label(session.state.progress_label(), 13, UiKit.C_ACCENT, false))
-
-	var resources := PanelContainer.new()
-	resources.position = Vector2(204, 12)
-	resources.size = Vector2(642, 52)
-	UiKit.style_panel(resources, Color(0.08, 0.10, 0.15, 0.92), UiKit.C_LINE)
-	add_child(resources)
-
+func _build_vitals(combat: bool) -> void:
+	var plate := BattleUi.panel("steel", 9, 8)
+	plate.position = Vector2(18, 18)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(plate)
 	var row := HBoxContainer.new()
-	row.set_anchors_preset(PRESET_FULL_RECT)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
-	resources.add_child(row)
-	row.add_child(_stat_chip("♥", "%d/%d" % [session.state.stability, RunState.STABILITY_MAX], UiKit.C_BAD if session.state.stability <= 3 else UiKit.C_OK))
-	row.add_child(_stat_chip("ОД", str(session.state.action_points), UiKit.C_INFO))
-	row.add_child(_stat_chip("◎", str(session.state.focus), UiKit.C_TEXT))
-	row.add_child(_stat_chip("🪙", str(session.state.gold), UiKit.C_GOLD))
-	row.add_child(_stat_chip("БАГ", str(session.state.bug_pressure), UiKit.C_BAD if session.state.bug_pressure > 0 else UiKit.C_MUTED))
+	row.add_theme_constant_override("separation", 12)
+	plate.add_child(row)
+	var portrait := UiKit.texture_rect_from_path(ContentDB.hero_portrait_path(), 58, 58)
+	if portrait != null:
+		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		row.add_child(portrait)
 
-	var scripts := PanelContainer.new()
-	scripts.position = Vector2(862, 12)
-	scripts.size = Vector2(400, 52)
-	UiKit.style_panel(scripts, Color(0.08, 0.10, 0.15, 0.92), UiKit.C_LINE)
-	add_child(scripts)
-	var srow := HBoxContainer.new()
-	srow.set_anchors_preset(PRESET_FULL_RECT)
-	srow.add_theme_constant_override("separation", 8)
-	scripts.add_child(srow)
-	srow.add_child(_script_chip("роль", _role_short_line(), UiKit.C_ACCENT))
-	srow.add_child(_script_chip("эффекты", _script_short_line(), UiKit.C_INFO if session.state.bug_pressure == 0 else UiKit.C_BAD))
+	var readout := VBoxContainer.new()
+	readout.alignment = BoxContainer.ALIGNMENT_CENTER
+	readout.add_theme_constant_override("separation", 6)
+	row.add_child(readout)
+	var health := HBoxContainer.new()
+	health.add_theme_constant_override("separation", 8)
+	readout.add_child(health)
+	health.add_child(BattleUi.icon("heart", 20, Color("eb7363")))
+	health.add_child(BattleUi.text("%d / %d" % [session.state.stability, RunState.STABILITY_MAX], 20, BattleUi.CREAM, true))
+	if session.state.block > 0 and combat:
+		health.add_child(BattleUi.icon("shield", 18, BattleUi.WATER))
+		health.add_child(BattleUi.text(str(session.state.block), 16, BattleUi.WATER, true))
+
+	if combat:
+		var energy := HBoxContainer.new()
+		energy.add_theme_constant_override("separation", 5)
+		energy.tooltip_text = "%d лап для розыгрыша карт" % session.state.action_points
+		readout.add_child(energy)
+		var available := session.state.action_points
+		for index in range(RunState.ACTION_POINTS_BASE):
+			energy.add_child(BattleUi.icon("paw", 18, BattleUi.GOLD if index < available else Color("61737b")))
+		if available > RunState.ACTION_POINTS_BASE:
+			energy.add_child(BattleUi.text("+%d" % (available - RunState.ACTION_POINTS_BASE), 14, BattleUi.GOLD, true))
+
+
+func _build_location() -> void:
+	var label_text := session.state.progress_label()
+	var parts := label_text.split(" · ", false, 1)
+	var plate := BattleUi.panel("plate", 14, 8)
+	plate.position = Vector2(478, 20)
+	plate.size = Vector2(324, 44)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(plate)
+	var text := BattleUi.text(parts[0], 16, BattleUi.CREAM, true)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if parts.size() > 1:
+		var caption := VBoxContainer.new()
+		caption.add_theme_constant_override("separation", 0)
+		plate.add_child(caption)
+		caption.add_child(text)
+		var progress := BattleUi.text(parts[1].capitalize(), 12, BattleUi.MUTED)
+		progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.add_child(progress)
+	else:
+		plate.add_child(text)
+
+
+func _build_piles() -> void:
+	_add_pile("Колода", session.state.draw_pile.size(), 579)
+	_add_pile("Сброс", session.state.discard_pile.size(), 641)
+
+
+func _add_pile(title: String, count: int, y: float) -> void:
+	var panel := BattleUi.panel("plate", 7, 6)
+	panel.position = Vector2(16, y)
+	panel.size = Vector2(111, 52)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	panel.add_child(row)
+	row.add_child(BattleUi.icon("stack", 32))
+	var text := VBoxContainer.new()
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.add_theme_constant_override("separation", 0)
+	row.add_child(text)
+	text.add_child(BattleUi.text(title, 12, BattleUi.MUTED))
+	text.add_child(BattleUi.text(str(count), 16, BattleUi.CREAM, true))
 
 
 func _build_side_buttons() -> void:
-	var inv := UiKit.button("ИНВ", false)
-	inv.position = Vector2(18, 84)
-	inv.size = Vector2(72, 36)
-	inv.pressed.connect(func() -> void:
+	var inventory := BattleUi.button("Заначка")
+	inventory.position = Vector2(1036, 20)
+	inventory.size = Vector2(119, 42)
+	inventory.pressed.connect(func() -> void:
 		if on_toggle_inventory.is_valid():
 			on_toggle_inventory.call()
 	)
-	add_child(inv)
+	add_child(inventory)
 
-	var map_btn := UiKit.button("КАРТА", false)
-	map_btn.position = Vector2(1176, 84)
-	map_btn.size = Vector2(86, 36)
-	map_btn.pressed.connect(func() -> void:
+	var map_button := BattleUi.button("Карта")
+	map_button.position = Vector2(1165, 20)
+	map_button.size = Vector2(97, 42)
+	map_button.pressed.connect(func() -> void:
 		if on_toggle_map.is_valid():
 			on_toggle_map.call()
 	)
-	add_child(map_btn)
-
-
-func _build_corner_piles() -> void:
-	add_child(_make_corner_pile(
-		Vector2(16, 598),
-		"Колода",
-		_draw_count(),
-		UiKit.C_INFO
-	))
-	add_child(_make_corner_pile(
-		Vector2(1172, 598),
-		"Сброс",
-		session.state.discard_pile.size(),
-		UiKit.C_MUTED
-	))
-
-
-func _make_corner_pile(pos: Vector2, title: String, amount: int, border: Color) -> Control:
-	var pile_root := Control.new()
-	pile_root.position = pos
-	pile_root.size = Vector2(92, 114)
-	pile_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pile_root.z_index = 12
-
-	var caption := UiKit.label(title, 11, UiKit.C_MUTED, false)
-	caption.position = Vector2(0, 0)
-	caption.size = Vector2(92, 16)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pile_root.add_child(caption)
-
-	var stack := PanelContainer.new()
-	stack.position = Vector2(8, 18)
-	stack.size = Vector2(76, 96)
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiKit.style_panel(stack, Color("101521"), border)
-	pile_root.add_child(stack)
-
-	var stack_host := Control.new()
-	stack_host.custom_minimum_size = Vector2(76, 96)
-	stack_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(stack_host)
-
-	var card_back := UiKit.texture_rect_from_path(ContentDB.card_back_asset_path(), 68, 88)
-	if card_back != null:
-		card_back.position = Vector2(4, 4)
-		card_back.size = Vector2(68, 88)
-		card_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stack_host.add_child(card_back)
-
-	var shade := ColorRect.new()
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.color = Color(0.04, 0.05, 0.09, 0.40)
-	stack_host.add_child(shade)
-
-	var badge := PanelContainer.new()
-	badge.position = Vector2(54, 78)
-	badge.size = Vector2(36, 28)
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiKit.style_panel(badge, Color("1a1010"), UiKit.C_BAD)
-	pile_root.add_child(badge)
-	var count := UiKit.label(str(amount), 14, UiKit.C_TEXT, false)
-	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	badge.add_child(count)
-	return pile_root
-
-
-func _draw_count() -> int:
-	if session.ui_mode == "combat" or session.combat != null:
-		return session.state.draw_pile.size()
-	return session.state.deck_cards.size()
+	add_child(map_button)
 
 
 func _build_veil() -> void:
-	if session != null and session.ui_mode == "approach":
+	if session.is_preparing_battle():
 		return
 	if not inventory_open and not map_open:
 		return
@@ -222,18 +195,24 @@ func _build_inventory_drawer() -> void:
 	var drawer := PanelContainer.new()
 	drawer.position = Vector2(-344, 132)
 	drawer.size = Vector2(326, 570)
-	drawer.z_index = 20
+	drawer.z_index = 300  # выше героя (240)
 	UiKit.style_panel(drawer, Color(0.08, 0.09, 0.13, 0.96), Color("5f4334"))
 	add_child(drawer)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	drawer.add_child(box)
-	box.add_child(UiKit.label("Инвентарь", 20, UiKit.C_ACCENT, false))
+	box.add_child(UiKit.label("Заначка", 20, UiKit.C_ACCENT, false))
 	box.add_child(UiKit.label(_loadout_line(), 12, UiKit.C_MUTED))
-	box.add_child(UiKit.label("Карманы %d/%d" % [session.state.inventory.size(), session.state.inventory_limit], 12, UiKit.C_INFO, false))
-	if session.ui_mode == "approach":
-		box.add_child(UiKit.label("Пока бежишь — переложи карманы ↑↓. Можно сразу в бой.", 12, UiKit.C_ACCENT))
+	var talisman := ContentDB.get_talisman(session.state.talisman_id)
+	if not talisman.is_empty():
+		var equipped := BattleUi.text("Талисман · %s" % str(talisman["name"]), 13, BattleUi.GOLD, true)
+		equipped.mouse_filter = Control.MOUSE_FILTER_PASS
+		equipped.tooltip_text = str(talisman["blurb"])
+		box.add_child(equipped)
+	box.add_child(UiKit.label("Занято %d/%d" % [session.state.inventory.size(), session.state.inventory_limit], 12, UiKit.C_INFO, false))
+	if session.is_preparing_battle():
+		box.add_child(UiKit.label("Стрелками ↑↓ можно изменить порядок припасов.", 12, UiKit.C_ACCENT))
 		if on_engage_now.is_valid():
 			var fight_btn := UiKit.button("В бой", true)
 			fight_btn.custom_minimum_size = Vector2(0, 40)
@@ -257,7 +236,7 @@ func _build_inventory_drawer() -> void:
 	box.add_child(divider)
 	box.add_child(UiKit.label("Колода", 16, UiKit.C_TEXT, false))
 	box.add_child(UiKit.label(session.state.deck_status_line(), 12, UiKit.C_MUTED))
-	box.add_child(UiKit.label("Теги: %s" % session.state.all_tags_line(), 12, UiKit.C_MUTED))
+	box.add_child(UiKit.label("Нрав: %s" % session.state.all_tags_line(), 12, UiKit.C_MUTED))
 
 	var tween := drawer.create_tween()
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -283,9 +262,9 @@ func _inventory_row(index: int) -> Control:
 	text_box.add_theme_constant_override("separation", 2)
 	row.add_child(text_box)
 	text_box.add_child(UiKit.label(str(item.get("name", item_id)), 13, UiKit.C_TEXT, false))
-	text_box.add_child(UiKit.label(str(item.get("blurb", "Предмет.")), 11, UiKit.C_MUTED))
+	text_box.add_child(UiKit.label(str(item.get("blurb", "Припас.")), 11, UiKit.C_MUTED))
 
-	if on_move_item.is_valid() and session.ui_mode == "approach":
+	if on_move_item.is_valid() and session.is_preparing_battle():
 		var up_btn := UiKit.button("↑", false)
 		up_btn.custom_minimum_size = Vector2(36, 28)
 		up_btn.disabled = index <= 0
@@ -316,20 +295,20 @@ func _build_map_drawer() -> void:
 	var drawer := PanelContainer.new()
 	drawer.position = Vector2(1280, 132)
 	drawer.size = Vector2(326, 570)
-	drawer.z_index = 20
+	drawer.z_index = 300  # выше героя (240)
 	UiKit.style_panel(drawer, Color(0.08, 0.09, 0.13, 0.96), UiKit.C_LINE)
 	add_child(drawer)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	drawer.add_child(box)
-	box.add_child(UiKit.label("Карта и скрипты", 20, UiKit.C_ACCENT, false))
-	box.add_child(UiKit.label("Забег не выходит из кадра: это просто выездная панель.", 12, UiKit.C_MUTED))
-	box.add_child(UiKit.label("Пассив", 16, UiKit.C_TEXT, false))
+	box.add_child(UiKit.label("Карта похода", 20, UiKit.C_ACCENT, false))
+	box.add_child(BattleUi.text("Чутьё %d  ·  Хрустики %d" % [session.state.focus, session.state.gold], 13, BattleUi.MUTED))
+	box.add_child(UiKit.label("Повадка", 16, UiKit.C_TEXT, false))
 	box.add_child(UiKit.label(RunRoleLogic.passive_text(session.state.role_id), 12, UiKit.C_MUTED))
-	box.add_child(UiKit.label("Ошибки", 16, UiKit.C_TEXT, false))
+	box.add_child(UiKit.label("Помехи", 16, UiKit.C_TEXT, false))
 	box.add_child(UiKit.label(session.state.bug_line(), 12, UiKit.C_BAD if session.state.bug_pressure > 0 else UiKit.C_MUTED))
-	box.add_child(UiKit.label("Доминирующие теги", 16, UiKit.C_TEXT, false))
+	box.add_child(UiKit.label("Нрав", 16, UiKit.C_TEXT, false))
 	box.add_child(UiKit.label(_dominant_tags_line(), 12, UiKit.C_INFO))
 	box.add_child(UiKit.label("Маршрут", 16, UiKit.C_TEXT, false))
 	box.add_child(_zone_list())
@@ -366,53 +345,14 @@ func _zone_list() -> Control:
 	return box
 
 
-func _stat_chip(icon_text: String, value_text: String, color: Color) -> Control:
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(112, 0)
-	UiKit.style_panel(panel, Color("141924"), color)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	panel.add_child(row)
-	row.add_child(UiKit.label(icon_text, 12, color, false))
-	row.add_child(UiKit.label(value_text, 14, UiKit.C_TEXT, false))
-	return panel
-
-
-func _script_chip(title: String, value: String, border: Color) -> Control:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UiKit.style_panel(panel, Color("141924"), border)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
-	panel.add_child(box)
-	box.add_child(UiKit.label(title.to_upper(), 10, UiKit.C_MUTED, false))
-	box.add_child(UiKit.label(value, 11, UiKit.C_TEXT, false))
-	return panel
-
-
 func _loadout_line() -> String:
 	var hero_name := str(ContentDB.get_card(session.state.hero_card_id).get("name", "оружие не выбрано"))
-	var role_name := str(ContentDB.get_card(session.state.role_card_id).get("name", "профессия не выбрана"))
+	var role_name := str(ContentDB.get_card(session.state.role_card_id).get("name", "повадка не выбрана"))
 	return "%s  |  %s" % [hero_name, role_name]
-
-
-func _role_short_line() -> String:
-	if session.state.role_id == "":
-		return "пассив еще не выбран"
-	return str(ContentDB.get_card(session.state.role_card_id).get("name", session.state.role_id))
-
-
-func _script_short_line() -> String:
-	if session.state.bug_pressure > 0:
-		return "хаос %d" % session.state.bug_pressure
-	var parts := session.state.dominant_tags(2)
-	if parts.is_empty():
-		return "чистый прогон"
-	return " · ".join(parts)
 
 
 func _dominant_tags_line() -> String:
 	var tags := session.state.dominant_tags(3)
 	if tags.is_empty():
-		return "пока без выраженного уклона"
+		return "пока не определился"
 	return " · ".join(tags)

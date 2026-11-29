@@ -48,7 +48,7 @@ static func make_card_panel(session: GameSession, card_id: String, mode: String,
 			)
 			box.add_child(choose_btn)
 		"role_pick":
-			var role_btn := UiKit.button("Взять профессию", true)
+			var role_btn := UiKit.button("Взять повадку", true)
 			role_btn.pressed.connect(func() -> void:
 				session.pick_role(card_id)
 			)
@@ -69,7 +69,7 @@ static func make_card_panel(session: GameSession, card_id: String, mode: String,
 
 
 static func _build_role_pick_content(box: VBoxContainer) -> void:
-	box.add_child(UiKit.label("ПРОФЕССИЯ ?", 11, UiKit.C_ACCENT, false))
+	box.add_child(UiKit.label("ПОВАДКА ?", 11, UiKit.C_ACCENT, false))
 
 	var mystery := VBoxContainer.new()
 	mystery.custom_minimum_size = Vector2(0, 120)
@@ -81,11 +81,11 @@ static func _build_role_pick_content(box: VBoxContainer) -> void:
 	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mystery.add_child(q)
 
-	var hint := UiKit.label("Скрытая карта профессии", 13, UiKit.C_TEXT, false)
+	var hint := UiKit.label("Скрытая повадка", 13, UiKit.C_TEXT, false)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mystery.add_child(hint)
 
-	box.add_child(UiKit.label("Неизвестный класс забега", 16, UiKit.C_TEXT))
+	box.add_child(UiKit.label("Повадка на этот поход", 16, UiKit.C_TEXT))
 	box.add_child(UiKit.label("Содержимое откроется только после выбора.", 12, UiKit.C_MUTED))
 
 
@@ -94,7 +94,7 @@ static func _build_card_content(box: VBoxContainer, session: GameSession, card: 
 	top.add_theme_constant_override("separation", 8)
 	box.add_child(top)
 
-	top.add_child(UiKit.label(card_type.to_upper(), 11, _type_color(card_type), false))
+	top.add_child(UiKit.label(TagLexicon.card_type_name(card_type).to_upper(), 11, _type_color(card_type), false))
 
 	var top_spacer := Control.new()
 	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -103,7 +103,7 @@ static func _build_card_content(box: VBoxContainer, session: GameSession, card: 
 	var cost_badge := PanelContainer.new()
 	UiKit.style_panel(cost_badge, Color("161d29"), _type_color(card_type))
 	top.add_child(cost_badge)
-	cost_badge.add_child(UiKit.label("%d ОД" % int(card.get("cost", 1)), 11, UiKit.C_ACCENT, false))
+	cost_badge.add_child(UiKit.label("%s: %d" % [TagLexicon.AP_NAME, int(card.get("cost", 1))], 11, UiKit.C_ACCENT, false))
 
 	box.add_child(UiKit.label(str(card.get("name", card_id)), 16, UiKit.C_TEXT))
 	box.add_child(UiKit.label(str(card.get("text", "")), 12, UiKit.C_MUTED))

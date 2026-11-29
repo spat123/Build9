@@ -1,197 +1,167 @@
 class_name HandFanBuilder
 extends RefCounted
 
+const CARD_SIZE := Vector2(168, 140)
+const CARD_GAP := 9.0
 
-static func build(hand_host: Control, session: GameSession, on_play_card: Callable, on_aim_card: Callable = Callable()) -> void:
-	for child in hand_host.get_children():
-		child.queue_free()
 
-	var hand_size: int = session.state.hand.size()
-	if hand_size == 0:
-		var empty := UiKit.label("Рука пуста", 12, UiKit.C_MUTED, false)
-		empty.position = Vector2(12, 20)
+static func build(hand_host: Control, session: GameSession, on_play_card: Callable, on_aim_card: Callable, on_preview: Callable, on_discard: Callable) -> void:
+	var hand := session.state.hand
+	if hand.is_empty():
+		var empty := BattleUi.text("Рука пуста", 15, BattleUi.MUTED)
+		empty.position = Vector2(14, 50)
 		hand_host.add_child(empty)
 		return
 
-	var card_size := Vector2(208, 292)
-	var available_width: float = hand_host.size.x
-	if available_width <= 1.0:
-		available_width = hand_host.custom_minimum_size.x
-	if available_width <= 1.0:
-		available_width = 680.0
-
-	var step: float = 132.0
-	if hand_size > 1:
-		step = (available_width - card_size.x) / float(hand_size - 1)
-		step = clamp(step, 92.0, 146.0)
-
-	var total_width: float = card_size.x + step * float(hand_size - 1)
-	var start_x: float = maxf(0.0, (available_width - total_width) * 0.5)
-	var base_y: float = 92.0
-
-	for i in range(hand_size):
-		var card_id: String = str(session.state.hand[i])
-		var panel := _make_hand_card(session, card_id, on_play_card, on_aim_card)
-		panel.position = Vector2(start_x + step * float(i), base_y)
-		panel.set_meta("base_position", panel.position)
-		panel.set_meta("base_z", i)
-		panel.z_index = i
-		hand_host.add_child(panel)
+	var gaps := CARD_GAP * (hand.size() - 1)
+	var card_width := minf(CARD_SIZE.x, floorf((hand_host.size.x - gaps) / hand.size()))
+	var width := card_width * hand.size() + gaps
+	var start := maxf(0.0, (hand_host.size.x - width) / 2.0)
+	for index in range(hand.size()):
+		var card := _make_card(session, hand[index], card_width, on_play_card, on_aim_card, on_preview, on_discard)
+		card.position = Vector2(roundf(start + index * (card_width + CARD_GAP)), 0)
+		card.size = Vector2(card_width, CARD_SIZE.y)
+		hand_host.add_child(card)
 
 
-static func _make_hand_card(session: GameSession, card_id: String, on_play_card: Callable, on_aim_card: Callable = Callable()) -> PanelContainer:
+static func _make_card(session: GameSession, card_id: String, width: float, on_play_card: Callable, on_aim_card: Callable, on_preview: Callable, on_discard: Callable) -> Button:
 	var card := ContentDB.get_card(card_id)
-	var card_type: String = str(card.get("type", "?"))
-	var can_play: bool = session.state.can_play_card(card_id)
-	var bonus: int = session.state.hero_bonus_damage if card_id == session.state.hero_card_id else 0
+	var discarding := on_discard.is_valid()
+	var playable := session.state.can_discard_card(card_id) if discarding else session.state.can_play_card(card_id)
+	var damage := session.state.card_damage(card_id)
+	var block := int(card.get("block", 0))
+	var bonus := damage - int(card.get("damage", 0))
+	var has_padding := bool(card.get("counter_guard", false))
+	var counter_ready := card_id == "moon_claw" and session.state.has_combat_flag(RunState.COUNTER_READY)
+	var hits := session.state.card_hits(card_id)
+	var spur_bonus := session.state.silver_spur_bonus(card_id)
+	var free_claws := card_id == "moon_claw" and session.state.has_combat_flag(RunRoleLogic.FREE_CLAWS)
+	var state_skin := "paper" if playable else "spent"
+	var ink := BattleUi.PAPER if playable else Color("f4eee1")
+	var polish := BattleUi.frame(state_skin)
+	polish.modulate_color = Color(1.08, 1.08, 1.08)
+	var pressed := BattleUi.frame(state_skin)
+	pressed.modulate_color = Color(0.88, 0.90, 0.91)
 
-	var panel := PanelContainer.new()
-	panel.size = Vector2(208, 292)
-	panel.custom_minimum_size = panel.size
-	panel.pivot_offset = panel.size * 0.5
-	UiKit.style_panel(panel, UiKit.C_PANEL, _type_color(card_type))
-	if not can_play:
-		panel.modulate = Color(1.0, 1.0, 1.0, 0.72)
+	var control := Button.new()
+	control.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	control.custom_minimum_size = Vector2(width, CARD_SIZE.y)
+	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if playable else Control.CURSOR_ARROW
+	control.add_theme_stylebox_override("normal", BattleUi.frame(state_skin))
+	control.add_theme_stylebox_override("hover", polish)
+	control.add_theme_stylebox_override("pressed", pressed)
+	control.add_theme_stylebox_override("focus", BattleUi.focus_outline())
 
-	var host := Control.new()
-	host.set_anchors_preset(Control.PRESET_FULL_RECT)
-	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(host)
-	CardVisuals.decorate_card_host(host, card_type)
+	var ribbon_color := Color("263d48") if playable else Color("303b49")
+	var carries_block := int(card.get(RunState.BLOCK_ON_PREPARE, 0)) > 0
+	if playable and (discarding or has_padding or counter_ready or hits == 2 or spur_bonus > 0 or free_claws or (carries_block and session.combat.is_preparing())):
+		ribbon_color = Color("675037")
+	_add_line(control, Rect2(8, 11, width - 16, 34), ribbon_color)
+	_add_line(control, Rect2(10, 44, width - 20, 2), Color("a9855b") if playable else Color("738898"))
 
-	var veil := ColorRect.new()
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	veil.color = Color(0.06, 0.08, 0.12, 0.28)
-	host.add_child(veil)
+	var name_text := str(card.get("name", card_id))
+	var title := _line(str(card.get("short_name", name_text)), Rect2(46, 11, width - 58, 34), 14 if has_padding or carries_block else 15, BattleUi.CREAM, true)
+	control.add_child(title)
 
-	var top := HBoxContainer.new()
-	top.offset_left = 8
-	top.offset_top = 8
-	top.offset_right = -8
-	top.offset_bottom = 0
-	top.size = Vector2(190, 30)
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_theme_constant_override("separation", 6)
-	host.add_child(top)
-	top.add_child(UiKit.label(card_type.to_upper(), 11, _type_color(card_type), false))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(spacer)
-	var cost_badge := PanelContainer.new()
+	var cost_badge := BattleUi.panel("bronze" if playable else "plate", 0, 0)
+	cost_badge.position = Vector2(10, 12)
+	cost_badge.size = Vector2(34, 31)
 	cost_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiKit.style_panel(cost_badge, Color("161d29"), _type_color(card_type))
-	cost_badge.add_child(UiKit.label("%d ОД" % int(card.get("cost", 1)), 12, UiKit.C_ACCENT, false))
-	top.add_child(cost_badge)
+	control.add_child(cost_badge)
+	var cost := _line(str(session.state.card_cost(card_id)), Rect2(0, 0, 34, 31), 17, BattleUi.GOLD if playable else BattleUi.MUTED, true)
+	cost_badge.add_child(cost)
 
-	var title := UiKit.label(str(card.get("name", card_id)), 19, UiKit.C_TEXT)
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.position = Vector2(12, 44)
-	title.size = Vector2(184, 48)
-	host.add_child(title)
+	var default_icon := "sword" if damage > 0 else "shield" if block > 0 else "skill"
+	var icon_name := str(card.get("combat_icon", default_icon))
+	var icon_color := Color("783b39") if damage > 0 else Color("39576a") if block > 0 else Color("4b5b4e")
+	var icon := BattleUi.icon(icon_name, 48, icon_color if playable else Color("aab8c1"))
+	icon.position = Vector2((width - 48) / 2.0, 49)
+	control.add_child(icon)
+	_add_line(control, Rect2(14, 102, width - 28, 2), Color("a9855b") if playable else Color("748896"))
 
-	if card_id == session.state.hero_card_id:
-		var used: bool = session.state.has_turn_flag("weapon_used")
-		var weapon_line := "1 удар за ход"
-		if used:
-			weapon_line = "уже в этом ходу"
-		var weapon_hint := UiKit.label(weapon_line, 12, UiKit.C_BAD if used else UiKit.C_ACCENT, false)
-		weapon_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		weapon_hint.position = Vector2(12, 96)
-		weapon_hint.size = Vector2(184, 28)
-		host.add_child(weapon_hint)
+	var summary := EffectResolver.preview_line(card, true, bonus, false)
+	if has_padding or carries_block:
+		summary += "\n" + str(card.get("text", ""))
+	elif summary.is_empty():
+		summary = str(card.get("text", ""))
+	if free_claws:
+		summary += "\nЩитоносец · 0 лап"
+	if hits == 2 and not discarding:
+		summary += "\nКольцо контрудара · два удара"
+	if spur_bonus > 0 and not discarding:
+		summary += "\nСеребряная шпора · урон %+d" % spur_bonus
+	if card_id == "moon_leap" and not discarding and session.state.can_prime_silver_spur():
+		summary += "\nШпора · «Выпад» %+d на следующем ходу" % RunState.SILVER_SPUR_DAMAGE
+	if bool(card.get("reveal_intent", false)) and not session.combat.intent_revealed and RunRoleLogic.can_draw_on_reveal(session.state):
+		summary += "\nСледопыт · добор 1 карты"
+	var face_effects := PackedStringArray()
+	if damage > 0:
+		face_effects.append("Урон %d × 2" % damage if hits == 2 and not discarding else "Урон %d" % damage)
+	if block > 0:
+		face_effects.append("Блок %d" % block)
+	var stability := EffectResolver.stability_delta(card)
+	if stability != 0:
+		face_effects.append("Бодрость %+d" % stability)
+		var focus := EffectResolver.focus_delta(card)
+		if damage == 0 and block == 0 and focus != 0:
+			face_effects[0] = "♥ %+d · Чутьё %+d" % [stability, focus]
+	var face_text := summary if face_effects.is_empty() else "  ·  ".join(face_effects)
+	control.add_child(_line(face_text, Rect2(9, 105, width - 18, 25), 13, ink, true))
 
-	var text := UiKit.label(EffectResolver.preview_line(card, true, bonus), 13, UiKit.C_MUTED)
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.position = Vector2(12, 144)
-	text.size = Vector2(184, 88)
-	host.add_child(text)
-
-	var hitbox := Button.new()
-	hitbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	hitbox.focus_mode = Control.FOCUS_NONE
-	hitbox.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	hitbox.flat = true
-	hitbox.text = ""
-	hitbox.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	hitbox.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
-	hitbox.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
-	hitbox.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
-	panel.add_child(hitbox)
-
-	hitbox.mouse_entered.connect(func() -> void:
-		if is_instance_valid(panel):
-			_set_hover_state(panel, true)
-	)
-	hitbox.mouse_exited.connect(func() -> void:
-		if is_instance_valid(panel):
-			_set_hover_state(panel, false)
-	)
-	hitbox.pressed.connect(func() -> void:
+	var availability := ""
+	if discarding:
+		availability = "Сбросить за +1 лапу" if playable else "Выбери обычную карту"
+	elif not playable:
+		availability = "Уже сыграно в этом ходу" if card_id == session.state.hero_card_id and session.state.has_turn_flag("weapon_used") else "Не хватает лап"
+	control.tooltip_text = "\n".join(PackedStringArray([name_text, summary, availability])).strip_edges()
+	var outline := Panel.new()
+	outline.position = Vector2(-2, -2)
+	outline.size = Vector2(width, CARD_SIZE.y) + Vector2(4, 4)
+	outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outline.add_theme_stylebox_override("panel", BattleUi.focus_outline())
+	outline.hide()
+	control.add_child(outline)
+	var preview := func() -> void:
+		outline.show()
+		on_preview.call(card_id)
+	var clear_preview := func() -> void:
+		outline.hide()
+		on_preview.call("")
+	control.mouse_entered.connect(preview)
+	control.mouse_exited.connect(clear_preview)
+	control.focus_entered.connect(preview)
+	control.focus_exited.connect(clear_preview)
+	control.pressed.connect(func() -> void:
+		if discarding:
+			if playable:
+				on_discard.call(card_id)
+			return
 		if not session.state.can_play_card(card_id):
 			return
-		var needs_aim: bool = on_aim_card.is_valid() and _card_needs_aim(session, card_id)
-		if needs_aim:
-			on_aim_card.call(card_id, panel)
+		if on_aim_card.is_valid() and (damage > 0 or bool(card.get("strip_weapon", false))):
+			on_aim_card.call(card_id, control)
 		else:
 			on_play_card.call(card_id)
 	)
-	return panel
+	return control
 
 
-static func _card_needs_aim(session: GameSession, card_id: String) -> bool:
-	var card: Dictionary = ContentDB.get_card(card_id)
-	if int(card.get("damage", 0)) > 0:
-		return true
-	if bool(card.get("strip_weapon", false)):
-		return true
-	if card_id == session.state.hero_card_id:
-		return true
-	return false
+static func _line(value: String, bounds: Rect2, size: int, ink: Color, bold: bool = false) -> Label:
+	var label := BattleUi.text(value, size, ink, bold)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.position = bounds.position
+	label.size = bounds.size
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return label
 
 
-static func _set_hover_state(panel: Control, hovered: bool) -> void:
-		if not is_instance_valid(panel):
-		return
-	var base_position: Vector2 = panel.position
-	if panel.has_meta("base_position"):
-		base_position = panel.get_meta("base_position")
-	var base_z: int = panel.z_index
-	if panel.has_meta("base_z"):
-		base_z = int(panel.get_meta("base_z"))
-	if panel.has_meta("hover_tween"):
-		var tween_ref: Variant = panel.get_meta("hover_tween")
-		if tween_ref is Tween:
-			(tween_ref as Tween).kill()
-
-	if hovered:
-		panel.z_index = base_z + 100
-
-	var target_position := base_position + Vector2(0, -96 if hovered else 0)
-	var target_scale := Vector2(1.08, 1.08) if hovered else Vector2.ONE
-	var tween := panel.create_tween()
-	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(panel, "position", target_position, 0.14)
-	tween.parallel().tween_property(panel, "scale", target_scale, 0.14)
-	if not hovered:
-		tween.finished.connect(func() -> void:
-			panel.z_index = base_z
-		)
-	panel.set_meta("hover_tween", tween)
-
-
-static func _type_color(card_type: String) -> Color:
-	match card_type:
-		"glitch":
-			return UiKit.C_BAD
-		"patch":
-			return UiKit.C_OK
-		"hero":
-			return UiKit.C_ACCENT
-		"role":
-			return UiKit.C_ACCENT
-		"action":
-			return UiKit.C_INFO
-		_:
-			return UiKit.C_MUTED
+static func _add_line(host: Control, bounds: Rect2, ink: Color) -> void:
+	var strip := ColorRect.new()
+	strip.position = bounds.position
+	strip.size = bounds.size
+	strip.color = ink
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(strip)

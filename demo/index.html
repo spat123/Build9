@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>pixel-game — демо гибрида</title>
+<script type="importmap">
+{ "imports": { "pixelfx": "/tools/pixelfx/src/core/index.js", "pixelfx/fx/": "/tools/pixelfx/src/fx/" } }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #15121c; color: #d8d2e4; font: 14px/1.5 -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; box-shadow: 0 0 0 2px #2a2335; }
+  h1 { font-size: 15px; font-weight: 600; margin: 0; color: #f3ede6; }
+  .legend { color: #9a91ab; font-size: 13px; text-align: center; max-width: 900px; }
+</style>
+</head>
+<body>
+<h1>pixel-game · четыре инструмента в одном кадре</h1>
+<canvas id="game" width="320" height="180"></canvas>
+<div id="status">Загрузка…</div>
+<div class="legend">кошка — pixel-art-studio (плоский спрайт) · машинка — sprite-stacking (стопка слоёв) ·
+листопад, дым, вспышка, монеты — pixelfx · звуки — earshot</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

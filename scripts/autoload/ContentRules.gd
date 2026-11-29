@@ -43,97 +43,96 @@ const NON_COMBAT_CARD_IDS: Array[String] = [
 const CONSUMABLES := {
 	"heal_potion": {
 		"id": "heal_potion",
-		"name": "Хилка",
-		"text": "Быстрое лечение. Пьется вне очереди.",
+		"name": "Вкусняшка",
+		"text": "Возвращает бодрость. Съедается вне очереди.",
 		"kind": "heal",
 		"amount": 2,
 		"quick": true,
 	},
 	"bomb": {
 		"id": "bomb",
-		"name": "Бомба",
-		"text": "Бьет по врагу, не занимая розыгрыш карты.",
+		"name": "Шарик из фольги",
+		"text": "Летит в чудовище. Не тратит розыгрыш карты.",
 		"kind": "damage",
 		"amount": 3,
 		"quick": true,
 	},
 	"scanner": {
 		"id": "scanner",
-		"name": "Сканер",
-		"text": "Уточняет точные модификаторы намерения врага.",
+		"name": "Кошачья мята",
+		"text": "Обостряет чутьё: виден точный замысел врага.",
 		"kind": "reveal_intent",
 		"quick": true,
 	},
 }
 
+## Имена ходов врагов — под чудовищ «Меч и миска» (docs/STORY.md). Чудовища гостиной (cucumber, laser_dot, doorbell,
+## robo_vacuum) получили ходы и числа своих предшественников из Build9: rat_swarm, glitch_wolf, tutorial_troll,
+## elite_duplicate. Старые id пока остаются (пролог зовёт rat_swarm и tutorial_troll) — с теми же кошачьими ходами.
+## Кухня и ванная — этап 2 (имена ходов уже по чудовищам из STORY), dragon — Ревущий Змей (пылесос), этап 3.
 const ENEMY_INTENTS := {
-	"rat_swarm": [
-		{"kind": "attack", "name": "Куснуть", "damage_bonus": 0, "hint": "Слабая атака."},
-		{"kind": "dirty", "name": "Засорить интерфейс", "bug": "lag", "hint": "Шанс на мелкий баг."},
-		{"kind": "defend", "name": "Юркнуть в щель", "armor": 2, "hint": "Немного брони."},
+	"moonroad_scarecrow": [
+		{"kind": "attack", "name": "Размах веткой", "damage_bonus": 1},
+		{"kind": "prepare", "name": "Натянуть рукава", "charge": 1},
+		{"kind": "attack", "name": "Взмах плащом", "damage_bonus": 0},
 	],
-	"tutorial_troll": [
-		{"kind": "attack", "name": "Удар плейсхолдером", "damage_bonus": 1, "hint": "Тяжелый прямой удар."},
-		{"kind": "prepare", "name": "Замахнуться", "charge": 2, "hint": "Готовит сильный удар."},
-		{"kind": "attack", "name": "Размахнуться кубом", "damage_bonus": 0, "hint": "Обычная атака."},
+	"moonroad_warden": [
+		{"kind": "prepare", "name": "Развести ветви", "charge": 1, "interrupt_card": "moon_leap"},
+		{"kind": "attack", "name": "Удар через изгородь", "damage_bonus": 1},
+		{"kind": "defend", "name": "Спрятаться в плаще", "armor": 2},
 	],
-	"glitch_wolf": [
-		{"kind": "attack", "name": "Дерганый рывок", "damage_bonus": 0, "hint": "Быстрый выпад."},
-		{"kind": "dirty", "name": "Разрыв анимации", "bug": "lag", "hint": "Ломает темп."},
-		{"kind": "attack", "name": "Срыв хитстопа", "damage_bonus": 1, "hint": "Резкий урон."},
+	"fortress_armor": [
+		{"kind": "defend", "name": "Сомкнуть щитки", "armor": 3, "hint": "Набирает броню."},
+		{"kind": "attack", "name": "Удар латной перчаткой", "damage_bonus": 0, "hint": "Прямой удар."},
+		{"kind": "prepare", "name": "Занести наруч", "charge": 1, "hint": "Усиливает следующий удар."},
 	],
-	"quest_guard": [
-		{"kind": "defend", "name": "Поднять щит регламента", "armor": 3, "hint": "Копит броню."},
-		{"kind": "attack", "name": "Стандартный штраф", "damage_bonus": 1, "hint": "Базовая атака."},
-		{"kind": "dirty", "name": "Вернуть с бумагами", "bug": "lag", "hint": "Удорожает ход."},
+	"fortress_warden": [
+		{"kind": "prepare", "name": "Тяжёлая стойка", "charge": 2, "hint": "Готовит сильный удар."},
+		{"kind": "attack", "name": "Удар караульного", "damage_bonus": 1, "hint": "Больно бьёт."},
+		{"kind": "defend", "name": "Латный строй", "armor": 4, "hint": "Крепкая защита."},
 	],
-	"dupe_beggar": [
-		{"kind": "dirty", "name": "Сделать дубль", "bug": "memory_leak", "hint": "Усиливает баг-давление."},
-		{"kind": "attack", "name": "Просить агрессивно", "damage_bonus": 0, "hint": "Слабый урон."},
-		{"kind": "defend", "name": "Прятаться за копией", "armor": 2, "hint": "Слегка защищается."},
+	"belfry_bell": [
+		{"kind": "dirty", "name": "Дребезг цепей", "bug": "lag", "hint": "Сбивает темп."},
+		{"kind": "attack", "name": "Тяжёлый удар языка", "damage_bonus": 1, "hint": "Тяжёлый прямой удар."},
+		{"kind": "defend", "name": "Скрыться в тени арки", "armor": 3, "hint": "Набирает броню."},
 	],
-	"balance_mage_apprentice": [
-		{"kind": "prepare", "name": "Разогреть NaN-шар", "charge": 2, "hint": "Готовит скриптовый урон."},
-		{"kind": "attack", "name": "Бросить NaN", "damage_bonus": 1, "hint": "Бьет сильно."},
-		{"kind": "dirty", "name": "Перекрутить баланс", "bug": "lag", "hint": "Съедает темп."},
+	"belfry_chime": [
+		{"kind": "prepare", "name": "Раскачать набат", "charge": 2, "hint": "Готовит оглушающий звон."},
+		{"kind": "attack", "name": "Оглушающий благовест", "damage_bonus": 2, "hint": "Мощная атака."},
+		{"kind": "dirty", "name": "Отзвук по стенам", "bug": "memory_leak", "hint": "Давит на заначку и бодрость."},
 	],
-	"hitbox_slime": [
-		{"kind": "defend", "name": "Расплыться шире", "armor": 3, "hint": "Набирает броню."},
-		{"kind": "attack", "name": "Налечь массой", "damage_bonus": 1, "hint": "Тяжелое столкновение."},
-		{"kind": "dirty", "name": "Залить интерфейс", "bug": "memory_leak", "hint": "Давит багами."},
+	"cucumber": [
+		{"kind": "attack", "name": "Возникнуть за спиной", "damage_bonus": 0, "hint": "Слабо, но внезапно."},
+		{"kind": "dirty", "name": "Лежать и не моргать", "bug": "lag", "hint": "Насылает «Залип»."},
+		{"kind": "defend", "name": "Укатиться под диван", "armor": 2, "hint": "Немного брони."},
 	],
-	"null_knight": [
-		{"kind": "attack", "name": "Null-укол", "damage_bonus": 1, "hint": "Колющий удар."},
-		{"kind": "defend", "name": "Нулевая стойка", "armor": 4, "hint": "Много брони."},
-		{"kind": "prepare", "name": "Собрать исключение", "charge": 2, "hint": "Готовит мощную атаку."},
+	"laser_dot": [
+		{"kind": "attack", "name": "Метнуться по стене", "damage_bonus": 0, "hint": "Быстрый выпад."},
+		{"kind": "dirty", "name": "Замереть на ковре", "bug": "lag", "hint": "Ломает темп."},
+		{"kind": "attack", "name": "Вспыхнуть в глаза", "damage_bonus": 1, "hint": "Резкий урон."},
 	],
-	"navmesh_ghost": [
-		{"kind": "attack", "name": "Выйти из стены", "damage_bonus": 1, "hint": "Внезапный удар."},
-		{"kind": "dirty", "name": "Сломать маршрут", "bug": "lag", "hint": "Лишает темпа."},
-		{"kind": "attack", "name": "Пройти насквозь", "damage_bonus": 0, "hint": "Еще один укол."},
+	"doorbell": [
+		{"kind": "attack", "name": "Звон на весь дом", "damage_bonus": 1, "hint": "Тяжелый прямой удар."},
+		{"kind": "prepare", "name": "Зловеще затихнуть", "charge": 2, "hint": "Готовит сильный удар."},
+		{"kind": "attack", "name": "Дребезг", "damage_bonus": 0, "hint": "Обычная атака."},
 	],
-	"elite_duplicate": [
-		{"kind": "dirty", "name": "Размножить баг", "bug": "memory_leak", "hint": "Поднимает хаос."},
-		{"kind": "defend", "name": "Дублировать броню", "armor": 4, "hint": "Крепкая защита."},
-		{"kind": "attack", "name": "Двойной упрек", "damage_bonus": 2, "hint": "Больно бьет."},
-	],
-	"elite_questgiver": [
-		{"kind": "dirty", "name": "Навесить новый квест", "bug": "lag", "hint": "Давит на ход."},
-		{"kind": "prepare", "name": "Оформить поручение", "charge": 2, "hint": "Готовит тяжелый удар."},
-		{"kind": "attack", "name": "Наказать за просрочку", "damage_bonus": 2, "hint": "Сильная атака."},
-	],
-	"elite_compiler": [
-		{"kind": "prepare", "name": "Собрать ошибку", "charge": 3, "hint": "Очень опасная подготовка."},
-		{"kind": "dirty", "name": "Сломать сборку", "bug": "memory_leak", "hint": "Ломает ритм."},
-		{"kind": "attack", "name": "Выдать фатал", "damage_bonus": 2, "hint": "Сильный урон."},
+	"robo_vacuum": [
+		{"kind": "dirty", "name": "Подобрать всё с пола", "bug": "memory_leak", "hint": "Ворует из заначки."},
+		{"kind": "defend", "name": "Встать на зарядку", "armor": 4, "hint": "Крепкая защита."},
+		{"kind": "attack", "name": "Наехать в упор", "damage_bonus": 2, "hint": "Больно бьет."},
 	],
 	"dragon": [
-		{"kind": "prepare", "name": "Набрать огонь", "charge": 3, "hint": "Готовит мощное дыхание."},
-		{"kind": "attack", "name": "Дыхнуть билдом", "damage_bonus": 2, "hint": "Основная атака босса."},
-		{"kind": "dirty", "name": "Проклясть интерфейс", "bug": "memory_leak", "hint": "Накрывает багом."},
-		{"kind": "defend", "name": "Чешуя из плейсхолдеров", "armor": 4, "hint": "Набирает броню."},
+		{"kind": "prepare", "name": "Расправить крылья", "charge": 3, "hint": "Готовит тяжёлый выпад."},
+		{"kind": "attack", "name": "Дыхнуть жаром", "damage_bonus": 2, "hint": "Основная атака Змея."},
+		{"kind": "defend", "name": "Сомкнуть чешую", "armor": 4, "hint": "Набирает броню."},
 	],
 }
+
+const DRAGON_WIND_INTENTS := [
+	{"kind": "dirty", "name": "Порыв ветра", "bug": "lag", "hint": "Следующий ход с потерей одной лапы."},
+	{"kind": "attack", "name": "Удар крылом", "damage_bonus": 1, "hint": "Змей бьёт вдоль парапета."},
+	{"kind": "defend", "name": "Сомкнуть чешую", "armor": 3, "hint": "Набирает броню."},
+]
 
 const CARD_OVERRIDES := {
 	"act_sword": {"cost": 1, "damage": 4},
@@ -144,11 +143,11 @@ const CARD_OVERRIDES := {
 	"act_pray": {"cost": 1, "block": 2, "stability": 1},
 	"act_bugreport": {"cost": 1, "damage": 2, "reveal_intent": true},
 	"act_tea": {"cost": 1, "stability": 1, "block": 1},
-	"act_bribe": {"cost": 1, "damage": 1, "gold": 1},
+	"act_bribe": {"cost": 1, "damage": 1},
 	"act_map": {"cost": 1, "reveal_intent": true, "draw": 1, "ap_delta": 1},
 	"act_shout": {"cost": 1, "damage": 2, "block": 1},
 	"act_heal": {"cost": 1, "create_item": "heal_potion"},
-	"act_steal": {"cost": 1, "gold": 2},
+	"act_steal": {"cost": 1},
 	"act_court": {"cost": 2, "damage": 4, "reveal_intent": true, "block": 1},
 	"patch_crits": {"cost": 1, "block": 3, "exhaust_battle": true},
 	"patch_skip": {"cost": 0, "ap_delta": 1, "draw": 1, "exhaust_battle": true},
@@ -196,13 +195,13 @@ static func enrich_shop_catalog(list: Array) -> Array:
 			"buy_focus":
 				copy["kind"] = "item"
 				copy["item_id"] = "scanner"
-				copy["name"] = "Сканер намерений"
-				copy["blurb"] = "Расходник. Уточняет точные модификаторы намерения."
+				copy["name"] = "Кошачья мята"
+				copy["blurb"] = "Припас. Обостряет чутьё: виден точный замысел."
 			"buy_glitch":
 				copy["kind"] = "item"
 				copy["item_id"] = "bomb"
-				copy["name"] = "Бомба"
-				copy["blurb"] = "Расходник. Быстрый взрыв."
+				copy["name"] = "Шарик из фольги"
+				copy["blurb"] = "Припас. Метко летит в чудовище."
 		out.append(copy)
 	return out
 
@@ -241,7 +240,7 @@ static func enemy_intents_for(id: String, final_boss_id: String) -> Array:
 	return [
 		{"kind": "attack", "name": "Ударить", "damage_bonus": 0, "hint": "Базовая атака."},
 		{"kind": "defend", "name": "Закрыться", "armor": 2, "hint": "Немного брони."},
-		{"kind": "dirty", "name": "Сломать темп", "bug": "lag", "hint": "Подкладывает баг."},
+		{"kind": "dirty", "name": "Сбить с толку", "bug": "lag", "hint": "Насылает помеху."},
 	]
 
 

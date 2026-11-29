@@ -1,0 +1,8 @@
+{"name": "robovac", "says": "a small robot vacuum motor whirring briefly and bumping into something", "space": "dry",
+ "built": "Кусок ровного гула пылесоса на кварту выше — маленький мотор, плавно вошёл и затих; в начале глухой толчок наезда, под всем — низкое рубленое жужжание мотора (синус 110 Гц, прерывание 28 Гц).",
+ "layers": [
+  {"sound": "vacuum/cleaner", "cut": [1.2, 2.2], "pitch": 5, "fade_in": 0.06, "fade_out": 0.3, "gain": 0, "lowpass": 5000},
+  {"sound": "hit/drop", "pitch": 3, "gain": -10, "fade_out": 0.08},
+  {"source": "sine", "hz": 110, "dur": 0.95, "gain": -12, "fade_in": 0.05, "fade_out": 0.3,
+   "spin": {"rate": 28, "depth": 0.5, "shape": "chop"}}
+ ]}

@@ -27,9 +27,9 @@ func _build() -> void:
 	var built := RunStageScaffold.build(
 		self,
 		session,
-		("СТОП: " if crashed else "ФИНАЛ: ") + str(session.ending.get("name", "?")),
+		("КОНЕЦ: " if crashed else "ФИНАЛ: ") + str(session.ending.get("name", "?")),
 		_subtitle(),
-		"Система" if crashed else "Эпилог",
+		"Хозяин",
 		session.narrator_line,
 		{
 			"backdrop_path": RunStageScaffold.resolve_backdrop_path(session, true),
@@ -37,6 +37,12 @@ func _build() -> void:
 		}
 	)
 	var stage: Control = built["stage"]
+	if crashed and built.get("hero") != null:  # Бодрость кончилась — Мави спит прямо в кадре
+		var hero: Control = built["hero"]
+		var anim := hero.get_meta("anim") as HeroAnimSprite if hero.has_meta("anim") else null
+		if anim != null:
+			anim.set_mode("sleep")
+		PixelFx.burst(stage, "sleep", Vector2(180 + 84, 318 + 236))  # буквы Z над спящим, цикл
 
 	var info := RunStageScaffold.add_info_panel(
 		stage,
@@ -51,14 +57,14 @@ func _build() -> void:
 
 	var status := RunStageScaffold.add_status_strip(
 		stage,
-		"RUN CLOSED  |  итоги забега зафиксированы",
+		"ПОХОД ОКОНЧЕН  |  сокровища унесены в коробку",
 		Vector2(26, 598),
 		Vector2(438, 54),
 		UiKit.C_BAD if crashed else UiKit.C_OK
 	)
 	RunStageScaffold.animate_node_in(status, Vector2(0, 10), 0.04, 0.22)
 
-	var btn := UiKit.button("В студию", true)
+	var btn := UiKit.button("В коробку", true)
 	btn.position = Vector2(952, 520)
 	btn.size = Vector2(232, 48)
 	btn.pressed.connect(_on_back_pressed)
@@ -73,5 +79,5 @@ func _on_back_pressed() -> void:
 
 func _subtitle() -> String:
 	if session.state.phase == "crash":
-		return "Сессия не выдержала нагрузку и ушла в разбор."
-	return "Канон забега зафиксирован. Студия запомнит, чем это закончилось."
+		return "Бодрость кончилась. Мави спит, подвиг подождёт."
+	return "Королевство запомнит этот поход. Хозяин — вряд ли."

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pixel-game-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["/Volumes/Work/pixel-game/tools/serve.mjs", "8793"],
+      "port": 8793,
+      "url": "http://localhost:8793"
+    }
+  ]
+}

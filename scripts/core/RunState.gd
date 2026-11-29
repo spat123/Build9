@@ -7,6 +7,21 @@ const STABILITY_MAX := 10
 const ACTION_POINTS_BASE := 3
 const FOCUS_MAX := 3
 const INVENTORY_MIN := 2
+const COUNTER_GUARD := "counter_guard"
+const COUNTER_READY := "counter_ready"
+const COUNTER_DAMAGE := 2
+const BLOCK_ON_PREPARE := "block_on_prepare"
+const PLAN_FOLLOWUP := "warden_followup" # Existing save key.
+const INTERRUPTED_PREPARATION := "interrupted_preparation"
+const BLOCKED_CHARGED_ATTACK := "blocked_charged_attack"
+const BOUNTY_GOLD := "bounty_gold"
+const QUIET_BELL := "quiet_bell"
+const QUIET_BELL_TURN := "quiet_bell_turn"
+const COUNTER_RING := "counter_ring"
+const COUNTER_RING_TURN := "counter_ring_turn"
+const SILVER_SPUR := "silver_spur"
+const SILVER_SPUR_TURN := "silver_spur_turn"
+const SILVER_SPUR_DAMAGE := 2
 const TAGS := ["law", "chaos", "speed", "charm", "bug", "faith", "violence", "meta"]
 
 var tags: Dictionary = {}
@@ -26,6 +41,7 @@ var hero_card_id: String = ""
 var role_card_id: String = ""
 var role_id: String = ""
 var hero_bonus_damage: int = 0
+var talisman_id: String = ""
 var deck_cards: Array[String] = []
 var persistent_cards: Array[String] = []
 var draw_pile: Array[String] = []
@@ -194,10 +210,36 @@ func card_damage(card_id: String) -> int:
 	var dmg := int(card.get("damage", 0))
 	if card_id == hero_card_id:
 		dmg += hero_bonus_damage
-	return dmg
+	if card_id == "moon_claw" and has_combat_flag(COUNTER_READY):
+		dmg += COUNTER_DAMAGE
+	return dmg + silver_spur_bonus(card_id)
+
+
+func can_charge_counter_ring() -> bool:
+	return talisman_id == COUNTER_RING and not combat_flags.has(COUNTER_RING_TURN)
+
+
+func card_hits(card_id: String) -> int:
+	if card_id == "moon_claw" and talisman_id == COUNTER_RING \
+			and int(combat_flags.get(COUNTER_RING_TURN, -1)) == combat_turn_index:
+		return 2
+	return 1
+
+
+func can_prime_silver_spur() -> bool:
+	return talisman_id == SILVER_SPUR and int(combat_flags.get(SILVER_SPUR_TURN, 0)) != -1
+
+
+func silver_spur_bonus(card_id: String) -> int:
+	if card_id == "hero_moonblade" and talisman_id == SILVER_SPUR \
+			and int(combat_flags.get(SILVER_SPUR_TURN, -1)) == combat_turn_index:
+		return SILVER_SPUR_DAMAGE
+	return 0
 
 
 func card_cost(card_id: String) -> int:
+	if card_id == "moon_claw" and has_combat_flag(RunRoleLogic.FREE_CLAWS):
+		return 0
 	var card := ContentDB.get_card(card_id)
 	return int(card.get("cost", 1))
 
@@ -212,7 +254,18 @@ func can_play_card(card_id: String) -> bool:
 	return true
 
 
-func begin_combat() -> void:
+func battle_ready_cards() -> Array[String]:
+	var choices: Array[String] = []
+	if persistent_cards.size() >= HAND_LIMIT:
+		return choices
+	for card_id in deck_cards:
+		if card_id != hero_card_id and card_id not in persistent_cards and card_id not in exhausted_run \
+			and card_id not in choices and ContentDB.is_combat_card(card_id):
+			choices.append(card_id)
+	return choices
+
+
+func begin_combat(ready_card: String = "") -> void:
 	phase = "room"
 	block = 0
 	action_points = ACTION_POINTS_BASE
@@ -223,6 +276,10 @@ func begin_combat() -> void:
 	combat_flags.clear()
 	turn_flags.clear()
 	_reset_battle_deck()
+	if ready_card in draw_pile:
+		# The next draw pops one copy from the end of the shuffled pile.
+		draw_pile.erase(ready_card)
+		draw_pile.append(ready_card)
 
 
 func _reset_battle_deck() -> void:
@@ -236,21 +293,29 @@ func _reset_battle_deck() -> void:
 	_shuffle(draw_pile)
 
 
-func start_player_turn() -> PackedStringArray:
+func start_player_turn(carried_block: int = 0, held_cards: PackedStringArray = PackedStringArray()) -> PackedStringArray:
 	var lines := PackedStringArray()
 	combat_turn_index += 1
 	turn_flags.clear()
+	var reserved: Array[String] = []
+	for card_id in held_cards:
+		if card_id in hand and card_id not in persistent_cards:
+			reserved.append(card_id)
+			remove_from_hand(card_id)
 	_discard_non_persistent_hand()
-	block = 0
+	hand.append_array(reserved)
+	block = carried_block
+	if carried_block > 0:
+		lines.append("Щит с упором · сохранено блока: %d" % carried_block)
 	action_points = maxi(0, ACTION_POINTS_BASE - pending_ap_penalty)
 	pending_ap_penalty = 0
 	if pending_stability_loss > 0:
 		change_stability(-pending_stability_loss)
-		lines.append("[баг] %s−%d -> %d" % [TagLexicon.STA_ICON, pending_stability_loss, stability])
+		lines.append("[помеха] %s−%d → %d" % [TagLexicon.STA_ICON, pending_stability_loss, stability])
 		pending_stability_loss = 0
 	if bug_pressure > 0:
 		change_stability(-1)
-		lines.append("[хаос] давление багов %s−1 -> %d" % [TagLexicon.STA_ICON, stability])
+		lines.append("[шкода] шкодить утомительно: %s−1 → %d" % [TagLexicon.STA_ICON, stability])
 	for sticky in persistent_cards:
 		if sticky not in hand:
 			hand.append(sticky)
@@ -258,11 +323,11 @@ func start_player_turn() -> PackedStringArray:
 	match role_id:
 		"bard":
 			gain_block(1)
-			lines.append("[профессия] Бард получает 🛡 +1 -> %d" % block)
+			lines.append("[повадка] %s: 🛡 +1 → %d" % [TagLexicon.role_name(role_id), block])
 		"speedrunner":
 			if combat_turn_index == 1:
 				add_action_points(1)
-				lines.append("[профессия] Спидраннер стартует с ОД +1 -> %d" % action_points)
+				lines.append("[повадка] %s: %s +1 → %d" % [TagLexicon.role_name(role_id), TagLexicon.AP_NAME, action_points])
 	return lines
 
 
@@ -289,6 +354,8 @@ func draw_card() -> bool:
 
 
 func move_played_card(card_id: String, card: Dictionary) -> void:
+	if card_id == "moon_claw":
+		combat_flags.erase(RunRoleLogic.FREE_CLAWS)
 	if card_id in persistent_cards:
 		return
 	remove_from_hand(card_id)
@@ -344,6 +411,8 @@ func add_bug(bug_id: String) -> void:
 	match bug_id:
 		"lag":
 			pending_ap_penalty += 1
+			if talisman_id == QUIET_BELL and not combat_flags.has(QUIET_BELL_TURN):
+				set_combat_flag(QUIET_BELL_TURN, combat_turn_index + 1)
 		"memory_leak":
 			pending_stability_loss += 1
 		_:
@@ -405,6 +474,33 @@ func remove_random_item() -> String:
 	return remove_item_at(index)
 
 
+func quiet_bell_available() -> bool:
+	if talisman_id != QUIET_BELL or int(combat_flags.get(QUIET_BELL_TURN, -1)) != combat_turn_index:
+		return false
+	for card_id in hand:
+		if can_discard_card(card_id):
+			return true
+	return false
+
+
+func can_discard_card(card_id: String) -> bool:
+	return card_id != hero_card_id and card_id not in persistent_cards and card_id in hand
+
+
+func use_quiet_bell(card_id: String) -> bool:
+	if not quiet_bell_available() or not can_discard_card(card_id):
+		return false
+	_discard_from_hand(card_id)
+	set_combat_flag(QUIET_BELL_TURN, -1)
+	add_action_points(1)
+	return true
+
+
+func _discard_from_hand(card_id: String) -> void:
+	remove_from_hand(card_id)
+	discard_pile.append(card_id)
+
+
 func discard_random_non_persistent_from_hand() -> String:
 	var candidates: Array[String] = []
 	for cid in hand:
@@ -413,8 +509,7 @@ func discard_random_non_persistent_from_hand() -> String:
 	if candidates.is_empty():
 		return ""
 	var picked := str(candidates[rng.randi_range(0, candidates.size() - 1)])
-	remove_from_hand(picked)
-	discard_pile.append(picked)
+	_discard_from_hand(picked)
 	return picked
 
 
@@ -424,7 +519,7 @@ func progress_label() -> String:
 	if phase == "pick_hero":
 		return "ВЫБОР ОРУЖИЯ"
 	if phase == "pick_role":
-		return "ВЫБОР ПРОФЕССИИ"
+		return "ВЫБОР ПОВАДКИ"
 	if phase == "ending" or phase == "crash":
 		return "ИТОГ"
 	if room_kind == "boss":
@@ -439,7 +534,7 @@ func progress_label() -> String:
 
 
 func deck_status_line() -> String:
-	return "добор %d · сброс %d · сгорело(бой) %d · сгорело(забег) %d" % [
+	return "добор %d · сброс %d · сгорело: в бою %d, в походе %d" % [
 		draw_pile.size(),
 		discard_pile.size(),
 		exhausted_battle.size(),
@@ -449,8 +544,11 @@ func deck_status_line() -> String:
 
 func bug_line() -> String:
 	if active_bugs.is_empty():
-		return "ошибки не накопились"
-	return "хаос %d · %s" % [bug_pressure, ", ".join(active_bugs)]
+		return "помех нет"
+	var names: PackedStringArray = []
+	for b in active_bugs:
+		names.append(TagLexicon.bug_name(b))
+	return "шкода %d · %s" % [bug_pressure, ", ".join(names)]
 
 
 func _shuffle(list: Array[String]) -> void:
@@ -490,6 +588,7 @@ func to_dict() -> Dictionary:
 		"role_card_id": role_card_id,
 		"role_id": role_id,
 		"hero_bonus_damage": hero_bonus_damage,
+		"talisman_id": talisman_id,
 		"gold": gold,
 		"stability": stability,
 		"focus": focus,
@@ -532,6 +631,7 @@ func from_dict(data: Dictionary) -> void:
 	role_card_id = str(data.get("role_card_id", role_card_id))
 	role_id = str(data.get("role_id", role_id))
 	hero_bonus_damage = int(data.get("hero_bonus_damage", hero_bonus_damage))
+	talisman_id = str(data.get("talisman_id", ""))
 	gold = int(data.get("gold", gold))
 	stability = int(data.get("stability", stability))
 	focus = int(data.get("focus", focus))

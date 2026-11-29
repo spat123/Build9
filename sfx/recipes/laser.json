@@ -1,0 +1,7 @@
+{"name": "laser", "says": "a thin rising zzzip of a laser pointer darting in, ending in a tiny spark", "space": "dry",
+ "built": "Синтетический «пиу» на квинту выше, задом наперёд — тонкий нарастающий «зззип», пока точка прыгает к цели; в 0,15 с, на вспышке эффекта, — 8-битный щелчок и сухая искра.",
+ "layers": [
+  {"sound": "zap/laser", "pitch": 7, "reverse": true, "cut": [0.0, 0.16], "fade_in": 0.02, "gain": 0},
+  {"sound": "laser/chip", "pitch": 7, "at": 0.15, "gain": -4, "fade_out": 0.08},
+  {"sound": "shine/match", "pitch": 5, "at": 0.15, "gain": -12, "cut": [0, 0.12], "fade_out": 0.05}
+ ]}
